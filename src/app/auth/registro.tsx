@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { BotonAuth, Campo, EMAIL_VALIDO, Enlace, GrupoVidrio, MensajeError, PASSWORD_VALIDA, PantallaFormulario, TextoAuth } from '@/components/formulario';
 import { FOTOS_INTRO } from '@/components/intro/escenas';
 import { useSesion } from '@/context/sesion';
+import { ApiError } from '@/lib/api';
 
 export default function RegistroScreen() {
   const { t } = useTranslation('auth');
@@ -15,6 +16,9 @@ export default function RegistroScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // El correo ya tiene cuenta: en vez de crear, se ofrece entrar con ese correo.
+  const [existe, setExiste] = useState(false);
+  const irAEntrar = () => router.replace({ pathname: '/auth/entrar', params: { email: email.trim().toLowerCase() } });
 
   const crear = async () => {
     if (!nombre.trim() || !apellido.trim() || !email.trim() || !password) return setError(t('errores.faltanDatos'));
@@ -26,7 +30,12 @@ export default function RegistroScreen() {
       await registrar({ nombre: nombre.trim(), apellido: apellido.trim(), email, password });
       router.push({ pathname: '/auth/verificar', params: { email: email.trim().toLowerCase() } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof ApiError && e.codigo === 'EMAIL_EN_USO') {
+        setExiste(true);
+        setError(t('registro.cuentaExiste'));
+      } else {
+        setError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       setOcupado(false);
     }
@@ -40,7 +49,7 @@ export default function RegistroScreen() {
       </GrupoVidrio>
       <GrupoVidrio pie={t('campos.passwordAyuda')}>
         <Campo
-          etiqueta={t('campos.email')} value={email} onChangeText={setEmail} placeholder={t('campos.emailPlaceholder')}
+          etiqueta={t('campos.email')} value={email} onChangeText={(v) => { setEmail(v); setExiste(false); }} placeholder={t('campos.emailPlaceholder')}
           keyboardType="email-address" autoCapitalize="none" textContentType="emailAddress" autoComplete="email"
         />
         <Campo
@@ -49,7 +58,9 @@ export default function RegistroScreen() {
         />
       </GrupoVidrio>
       <MensajeError texto={error} />
-      <BotonAuth variante="principal" texto={t('registro.crear')} onPress={crear} ocupado={ocupado} />
+      {existe
+        ? <BotonAuth variante="principal" texto={t('registro.irAEntrar')} onPress={irAEntrar} />
+        : <BotonAuth variante="principal" texto={t('registro.crear')} onPress={crear} ocupado={ocupado} />}
       <Enlace pregunta={t('registro.yaTienes')} accion={t('registro.entra')} onPress={() => router.replace('/auth/entrar')} />
     </PantallaFormulario>
   );

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
@@ -11,7 +11,9 @@ import { ApiError } from '@/lib/api';
 export default function EntrarScreen() {
   const { t } = useTranslation('auth');
   const { entrarConEmail } = useSesion();
-  const [email, setEmail] = useState('');
+  // Viene con el correo escrito cuando el registro detectó que ya tenía cuenta.
+  const params = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
