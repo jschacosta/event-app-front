@@ -4,7 +4,6 @@
 // una foto destacada, filas como las de la agenda y la firma de Rio Diferente al final.
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -15,6 +14,7 @@ import { BottomTabInset, FuenteTitulo, MaxContentWidth } from '@/constants/theme
 import { useTheme } from '@/hooks/use-theme';
 import { api } from '@/lib/api';
 import { useCiudad } from '@/lib/ciudades';
+import { openExternalLink } from '@/lib/open-link';
 
 type Experiencia = {
   id: string; nombre: string; resumen?: string; categoria: string; foto?: string; miniatura?: string;
@@ -66,7 +66,7 @@ export default function ExperienciasScreen() {
   const nombreCategoria = (id: string) => catalogo?.categorias.find((c) => c.id === id)?.nombre ?? '';
   const precio = (e: Experiencia) => (e.precio ? tr('experiencias.desde', { precio: `R$ ${miles(e.precio, idioma)}` }) : null);
   const datos = (e: Experiencia) => [duracion(e.duracion), precio(e)].filter(Boolean).join('   ');
-  const abrir = (url: string) => WebBrowser.openBrowserAsync(url);
+  const abrir = (url: string) => openExternalLink(url);
 
   return (
     <View style={[styles.pantalla, { backgroundColor: t.background }]}>

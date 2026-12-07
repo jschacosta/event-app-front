@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +10,7 @@ import { Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
+import { openExternalLink } from '@/lib/open-link';
 
 // Los hilos que abre Bora traen viñetas ("- ") y párrafos en líneas separadas: se dibujan como en
 // las guías (cuadrado de color en cada viñeta y aire entre párrafos). Los de la gente van tal cual.
@@ -62,7 +62,7 @@ export default function HiloScreen() {
           <View style={{ gap: 4, marginTop: 6 }}>
             <Texto v="pie" secundario style={{ fontWeight: '700' }}>{tr('hilos.fuentes')}</Texto>
             {hilo.fuentes.map((f) => (
-              <Pressable key={f.url} onPress={() => WebBrowser.openBrowserAsync(f.url)} accessibilityRole="link" hitSlop={4}>
+              <Pressable key={f.url} onPress={() => openExternalLink(f.url)} accessibilityRole="link" hitSlop={4}>
                 {({ pressed }) => <Texto v="pie" style={{ color: t.accentText, opacity: pressed ? 0.6 : 1 }} numberOfLines={1}>{f.titulo}</Texto>}
               </Pressable>
             ))}

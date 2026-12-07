@@ -1,6 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -37,6 +36,7 @@ import { FotoEvento } from '@/components/foto-evento';
 import { avisar } from '@/lib/avisos';
 import { CHAT_ACTIVO, GUIAS_ACTIVAS } from '@/lib/funciones';
 import { GuiasDeEvento } from '@/components/guias-evento';
+import { openExternalLink } from '@/lib/open-link';
 
 // Ficha de un evento, como un afiche: el título va sobre la foto. Debajo, los datos en dos columnas
 // (cuándo / dónde), "¿Vas?" compacto y quién va. En fiestas que se repiten, además: "Lo que dicen"
@@ -260,7 +260,7 @@ export default function EventoScreen() {
           <View style={[styles.precio, { borderBottomColor: t.separator }]}>
             <Texto v="detalle" style={{ fontWeight: '700' }}>{precio ?? tr('evento.entradasNo')}</Texto>
             {evento.linkEntradas ? (
-              <Pressable onPress={() => WebBrowser.openBrowserAsync(evento.linkEntradas!)} hitSlop={8} style={styles.enlace}>
+              <Pressable onPress={() => openExternalLink(evento.linkEntradas)} hitSlop={8} style={styles.enlace}>
                 <Texto v="detalle" style={{ color: t.accentText, fontWeight: '700' }}>
                   {`${tr('evento.comprarEntradas')}${NOMBRE_FUENTE[evento.fuente ?? ''] ? ` (${NOMBRE_FUENTE[evento.fuente ?? '']})` : ''}`}
                 </Texto>
@@ -403,7 +403,7 @@ export default function EventoScreen() {
             />
           ) : evento.linkEntradas ? (
             // En la web, sin chat, lo principal es llegar a las entradas.
-            <BotonPrincipal texto={tr('evento.comprarEntradas')} onPress={() => WebBrowser.openBrowserAsync(evento.linkEntradas!)} />
+            <BotonPrincipal texto={tr('evento.comprarEntradas')} onPress={() => openExternalLink(evento.linkEntradas)} />
           ) : null}
         </View>
         {aqui.abierto && token ? (

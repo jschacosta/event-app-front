@@ -4,7 +4,6 @@
 // El idioma del texto lo da la dirección (cada idioma tiene la suya); se puede cambiar arriba.
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import Head from 'expo-router/head';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -20,6 +19,7 @@ import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { fechaCorta, hora, tituloDia } from '@/lib/fechas';
 import { bloquesDe, cargarGuia, IDIOMAS_GUIA, type Guia } from '@/lib/guias';
+import { openExternalLink } from '@/lib/open-link';
 
 const ANCHO_MAX = 720;
 
@@ -151,7 +151,7 @@ export default function GuiaScreen() {
             <View style={[styles.seccion, { gap: 6 }]}>
               <Texto v="pie" secundario style={{ fontWeight: '700' }}>{tr('hilos.fuentes')}</Texto>
               {guia.fuentes.map((f) => (
-                <Pressable key={f.url} onPress={() => WebBrowser.openBrowserAsync(f.url)} accessibilityRole="link" hitSlop={4}>
+                <Pressable key={f.url} onPress={() => openExternalLink(f.url)} accessibilityRole="link" hitSlop={4}>
                   {({ pressed }) => <Texto v="pie" style={{ color: t.accentText, opacity: pressed ? 0.6 : 1 }} numberOfLines={1}>{f.titulo}</Texto>}
                 </Pressable>
               ))}

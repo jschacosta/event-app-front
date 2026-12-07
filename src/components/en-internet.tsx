@@ -1,7 +1,6 @@
 // "Reseñas del lugar": lo que dice Google Maps del lugar donde es el evento (no de la fiesta).
 // Va aparte de las opiniones de Bora y sin el morado de Bora: tinta y gris, con la fuente siempre a la
 // vista. Google pide mostrar "Resumen de Gemini" y el enlace para reportarlo.
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -9,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icono, Texto } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import type { LugarGoogle } from '@/lib/api';
+import { openExternalLink } from '@/lib/open-link';
 
 function Estrellas({ nota, color, vacia }: { nota: number; color: string; vacia: string }) {
   return (
@@ -33,7 +33,7 @@ export function EnInternet({ lugar }: { lugar: LugarGoogle }) {
   const t = useTheme();
   const { t: tr, i18n } = useTranslation();
   const [completo, setCompleto] = useState(false);
-  const abrir = (url: string | null | undefined) => url && WebBrowser.openBrowserAsync(url);
+  const abrir = (url: string | null | undefined) => openExternalLink(url);
   // Sin toLocaleString: en Android sigue el idioma del teléfono. Inglés: 4.6 y 1,234; los demás: 4,6 y 1.234.
   const numero = (n: number, decimales = 0) => {
     const [entero, dec] = n.toFixed(decimales).split('.');
