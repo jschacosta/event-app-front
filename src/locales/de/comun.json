@@ -1000,5 +1000,9 @@
       "carnaval": "Karneval"
     },
     "paraEstaNoche": "Guides für heute Abend"
+  },
+  "escritorio": {
+    "elige": "Wähle eine Veranstaltung",
+    "eligeAyuda": "Die Details öffnen sich hier: Uhrzeit, Ort, Tickets und Anfahrt."
   }
 }

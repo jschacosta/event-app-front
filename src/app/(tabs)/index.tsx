@@ -32,6 +32,8 @@ import { precargarEvento } from '@/lib/precarga';
 import { FotoEvento } from '@/components/foto-evento';
 import { distancia, pedirPosicion, textoDistancia, usePosicion, type Posicion } from '@/lib/ubicacion';
 import { CHAT_ACTIVO } from '@/lib/funciones';
+import { COLUMN_WIDTH, openEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
+import { EventDetail } from '@/app/evento/[id]/index';
 
 // Agenda de Bora, armada como un line-up: el número del día va grande en su propia columna,
 // con una línea que une los eventos de ese día, y cada fila dice qué, a qué hora, dónde, cuánto y quién va.
@@ -41,7 +43,7 @@ const POR_DIA = 6;
 const CON_MAPA = true;
 
 function abrir(e: Evento) {
-  router.push({ pathname: '/evento/[id]', params: { id: e.id } });
+  openEvent(e.id);
 }
 
 // Tarjeta de la tira "Ahora": todos los eventos en curso, uno al lado del otro.
@@ -76,8 +78,16 @@ const FilaLineup = memo(function FilaLineup({ evento, repeticiones, conDia, metr
   const a = evento.asistencia;
   const genero = evento.generos[0];
   const precio = precioTexto(evento.precioDesde);
+  const elegido = useSelectedEvent() === evento.id;
   return (
-    <Pressable onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed }) => [styles.fila, pressed && { backgroundColor: t.backgroundElement }]}>
+    <Pressable
+      onPressIn={() => precargarEvento(evento)}
+      onPress={() => abrir(evento)}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        styles.fila,
+        (pressed || hovered) && { backgroundColor: t.backgroundElement },
+        elegido && { backgroundColor: t.backgroundSelected },
+      ]}>
       {/* Sin afiche: el color del género con la inicial del evento */}
       <View style={[styles.miniatura, { backgroundColor: evento.imagen ? t.backgroundElement : colorEtiquetaGenero(genero ?? 'otro') }]}>
         {evento.imagen
@@ -175,7 +185,46 @@ const Dia = memo(function Dia({ seccion, onVerTodos, posicion }: { seccion: Secc
   );
 });
 
+// En el computador: la agenda a la izquierda y la ficha del evento elegido a la derecha.
 export default function AgendaScreen() {
+  const modo = useLayoutMode();
+  const escritorio = modo === 'desktop';
+  useFocusEffect(useCallback(() => {
+    setAgendaPanel(escritorio);
+    return () => setAgendaPanel(false);
+  }, [escritorio]));
+  if (modo === 'tablet') return <View style={styles.columnaTablet}><Agenda /></View>;
+  if (!escritorio) return <Agenda />;
+  return (
+    <View style={styles.escritorio}>
+      <View style={styles.columnaLista}><Agenda /></View>
+      <PanelEvento />
+    </View>
+  );
+}
+
+function PanelEvento() {
+  const t = useTheme();
+  const { t: tr } = useTranslation();
+  const id = useSelectedEvent();
+  return (
+    <View style={[styles.panel, { borderLeftColor: t.separator }]}>
+      {id ? (
+        <View key={id} style={styles.panelFicha}>
+          <EventDetail id={id} panel />
+        </View>
+      ) : (
+        <View style={styles.panelVacio}>
+          <IconoBora nombre="entrada" tamano={34} color={t.textSecondary} grosor={1.6} />
+          <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('escritorio.elige')}</Texto>
+          <Texto v="detalle" secundario style={{ textAlign: 'center', maxWidth: 300 }}>{tr('escritorio.eligeAyuda')}</Texto>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Agenda() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   // cargando: hasta leer la sesión guardada (milisegundos) no se descarga nada, así no se baja dos veces.
@@ -503,6 +552,12 @@ export default function AgendaScreen() {
 }
 
 const styles = StyleSheet.create({
+  escritorio: { flex: 1, flexDirection: 'row' },
+  columnaTablet: { flex: 1, width: '100%', maxWidth: COLUMN_WIDTH, alignSelf: 'center' },
+  columnaLista: { width: 460, flexShrink: 0 },
+  panel: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth },
+  panelFicha: { flex: 1, width: '100%', maxWidth: 860 },
+  panelVacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32 },
   pantalla: { flex: 1, alignItems: 'center' },
   scroll: { width: '100%' },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },

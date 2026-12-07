@@ -14,8 +14,14 @@ import { SesionProvider, useSesion } from '@/context/sesion';
 import { useNotificaciones } from '@/lib/notificaciones';
 import { DialogoGlobal } from '@/components/dialogo';
 import { ControlVersion } from '@/components/version';
+import { COLUMN_WIDTH, useLayoutMode } from '@/lib/desktop';
+import { Colors } from '@/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+// El fondo de la navegación es el de Bora: en pantallas anchas se ve a los lados de la columna.
+const TemaOscuro = { ...DarkTheme, colors: { ...DarkTheme.colors, background: Colors.dark.background } };
+const TemaClaro = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: Colors.light.background } };
 
 // La primera vez que se abre la app (sin sesión) se muestra la bienvenida.
 // En la web no: quien llega por un link o un buscador va directo a la agenda (o a lo que abrió).
@@ -58,6 +64,7 @@ function TemaNavegador({ oscuro }: { oscuro: boolean }) {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const columna = useLayoutMode() !== 'phone';
   // La letra de los títulos viene con la app; se espera a que cargue (la pantalla de inicio sigue visible).
   const [fuentesListas, errorFuentes] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_900Black_Italic });
   if (!fuentesListas && !errorFuentes) return null;
@@ -65,13 +72,19 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       {/* El chat mueve la barra de escribir junto con el teclado, cuadro a cuadro (como Telegram). */}
       <KeyboardProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={colorScheme === 'dark' ? TemaOscuro : TemaClaro}>
         <SesionProvider>
           <TemaNavegador oscuro={colorScheme === 'dark'} />
           <AnimatedSplashOverlay />
           <Guardia />
           <Notificaciones />
-          <Stack screenOptions={{ headerShown: false }}>
+          <Stack screenOptions={({ route }) => ({
+            headerShown: false,
+            // En el computador y la tablet, las pantallas sueltas (un evento abierto por enlace, una guía, editar el perfil)
+            // van en una columna centrada en vez de estirarse de lado a lado. El mapa y las pestañas usan todo el ancho.
+            contentStyle: columna && route.name !== '(tabs)' && route.name !== 'mapa'
+              ? { width: '100%', maxWidth: COLUMN_WIDTH + 80, alignSelf: 'center' } : undefined,
+          })}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="bienvenida" options={{ animation: 'fade' }} />
             <Stack.Screen name="auth" />

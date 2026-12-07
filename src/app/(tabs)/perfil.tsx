@@ -1,4 +1,5 @@
 // Perfil — monocromo, como las pantallas de Apple: el color lo ponen las fotos.
+import { COLUMN_WIDTH } from '@/lib/desktop';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -498,7 +499,7 @@ export default function PerfilScreen() {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1, alignItems: 'center' },
-  scroll: { width: '100%' },
+  scroll: { width: '100%', maxWidth: COLUMN_WIDTH },
   blanco: { color: '#FFFFFF' },
 
   // sin cuenta

@@ -1,6 +1,6 @@
 // Fila de un evento en listas verticales (resultados de búsqueda, todos los eventos de un día).
+import { openEvent } from '@/lib/desktop';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -26,7 +26,7 @@ export function FilaEvento({ evento, repeticiones = 1, soloHora }: { evento: Eve
   return (
     <Pressable
       onPressIn={() => precargarEvento(evento)}
-      onPress={() => router.push({ pathname: '/evento/[id]', params: { id: evento.id } })}
+      onPress={() => openEvent(evento.id)}
       style={({ pressed }) => [styles.fila, pressed && { backgroundColor: t.backgroundSelected }]}>
       <View style={[styles.foto, { backgroundColor: t.backgroundElement }]}>
         {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} transition={150} /> : null}

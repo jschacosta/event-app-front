@@ -3,14 +3,16 @@ import * as Haptics from 'expo-haptics';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/logo';
 import { Texto } from '@/components/ui';
 import { BottomTabInset, FuenteTitulo } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CHAT_ACTIVO } from '@/lib/funciones';
+import { COLUMN_WIDTH, SIDEBAR_WIDTH, useLayoutMode } from '@/lib/desktop';
 import { textoCuenta, useSincronizarNoLeidos } from '@/lib/no-leidos';
 
 // Barra de Bora: solo palabras, en la misma letra condensada del line-up de la agenda.
@@ -26,13 +28,16 @@ const PESTANAS = ([
 ] as const).filter((p) => (CHAT_ACTIVO ? p.name !== 'hilos' : p.name !== 'chats'));
 
 // En React 19 la ref llega como prop normal, así que no hace falta forwardRef.
-function Boton({ isFocused, texto, cuenta, onPress, ...props }: TabTriggerSlotProps & { texto: string; cuenta?: number }) {
+function Boton({ isFocused, texto, cuenta, lateral, onPress, ...props }: TabTriggerSlotProps & { texto: string; cuenta?: number; lateral?: boolean }) {
   const t = useTheme();
   const p = useSharedValue(isFocused ? 1 : 0);
   useEffect(() => {
     p.set(withTiming(isFocused ? 1 : 0, { duration: 220, easing: Easing.out(Easing.cubic) }));
   }, [isFocused, p]);
-  const barra = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scaleX: 0.2 + p.value * 0.8 }] }));
+  const barra = useAnimatedStyle(() => ({
+    opacity: p.value,
+    transform: [lateral ? { scaleY: 0.2 + p.value * 0.8 } : { scaleX: 0.2 + p.value * 0.8 }],
+  }));
   return (
     <Pressable
       {...(props as object)}
@@ -40,10 +45,10 @@ function Boton({ isFocused, texto, cuenta, onPress, ...props }: TabTriggerSlotPr
         if (!isFocused && Platform.OS !== 'web') Haptics.selectionAsync();
         onPress?.(e);
       }}
-      style={styles.boton}>
-      <View style={styles.palabra}>
-        <Animated.View style={[styles.marca, { backgroundColor: t.accent }, barra]} />
-        <Texto style={[styles.texto, { color: isFocused ? t.text : t.textSecondary }]}>{texto}</Texto>
+      style={({ hovered }: { hovered?: boolean }) => [lateral ? styles.botonLateral : styles.boton, lateral && hovered && !isFocused && { backgroundColor: t.backgroundElement }]}>
+      <View style={lateral ? styles.palabraLateral : styles.palabra}>
+        <Animated.View style={[lateral ? styles.marcaLateral : styles.marca, { backgroundColor: t.accent }, barra]} />
+        <Texto style={[lateral ? styles.textoLateral : styles.texto, { color: isFocused ? t.text : t.textSecondary }]}>{texto}</Texto>
         {cuenta ? <Texto style={[styles.cuenta, { color: t.accentText }]}>{textoCuenta(cuenta)}</Texto> : null}
       </View>
     </Pressable>
@@ -56,11 +61,20 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const noLeidos = useSincronizarNoLeidos();
   const oscuro = t.background !== '#FFFFFF';
+  const modo = useLayoutMode();
+  const { width: ancho } = useWindowDimensions();
+  const lateral = modo === 'desktop';
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
-      <TabList style={[styles.barra, { height: BottomTabInset + insets.bottom, paddingBottom: insets.bottom, borderTopColor: t.separator }]}>
-        {Platform.OS === 'web' ? (
+      <TabSlot style={{ height: '100%', marginLeft: lateral ? SIDEBAR_WIDTH : 0 }} />
+      <TabList
+        style={lateral
+          ? [styles.lateral, { borderRightColor: t.separator, backgroundColor: t.background }]
+          : [styles.barra, { height: BottomTabInset + insets.bottom, paddingBottom: insets.bottom, borderTopColor: t.separator },
+            modo === 'tablet' && { paddingHorizontal: Math.max(8, (ancho - COLUMN_WIDTH) / 2) }]}>
+        {lateral ? (
+          <View style={styles.logo}><Logo alto={34} /></View>
+        ) : Platform.OS === 'web' ? (
           // El vidrio se sale por los lados: Chrome dibuja mal los bordes del desenfoque.
           <View pointerEvents="none" style={[styles.vidrioWeb, { backgroundColor: t.bar }]} />
         ) : (
@@ -71,7 +85,7 @@ export default function AppTabs() {
         )}
         {PESTANAS.map((p) => (
           <TabTrigger key={p.name} name={p.name} href={p.href} asChild>
-            <Boton texto={tr(p.clave)} cuenta={p.name === 'chats' ? noLeidos : undefined} />
+            <Boton texto={tr(p.clave)} cuenta={p.name === 'chats' ? noLeidos : undefined} lateral={lateral} />
           </TabTrigger>
         ))}
       </TabList>
@@ -92,5 +106,15 @@ const styles = StyleSheet.create({
   palabra: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 13 },
   marca: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
   texto: { fontFamily: FuenteTitulo.negrita, fontSize: 19, lineHeight: 24, letterSpacing: 0.1 },
+  // Escritorio: menú a la izquierda, palabras grandes en columna; la barra morada pasa al costado.
+  lateral: {
+    position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDEBAR_WIDTH, flexDirection: 'column',
+    borderRightWidth: StyleSheet.hairlineWidth, paddingTop: 28, paddingHorizontal: 14, gap: 2, justifyContent: 'flex-start',
+  },
+  logo: { paddingHorizontal: 14, paddingBottom: 28 },
+  botonLateral: { borderRadius: 6 },
+  palabraLateral: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 9, paddingLeft: 14 },
+  marcaLateral: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
+  textoLateral: { fontFamily: FuenteTitulo.negrita, fontSize: 26, lineHeight: 30, letterSpacing: 0.1 },
   cuenta: { fontFamily: FuenteTitulo.extra, fontSize: 12, lineHeight: 14, marginLeft: 2 },
 });

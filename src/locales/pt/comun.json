@@ -1000,5 +1000,9 @@
       "carnaval": "Carnaval"
     },
     "paraEstaNoche": "Guias para esta noite"
+  },
+  "escritorio": {
+    "elige": "Escolha um evento",
+    "eligeAyuda": "A ficha abre aqui, com horário, local, ingressos e como chegar."
   }
 }

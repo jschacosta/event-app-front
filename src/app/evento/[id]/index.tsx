@@ -37,6 +37,7 @@ import { avisar } from '@/lib/avisos';
 import { CHAT_ACTIVO, GUIAS_ACTIVAS } from '@/lib/funciones';
 import { GuiasDeEvento } from '@/components/guias-evento';
 import { openExternalLink } from '@/lib/open-link';
+import { selectEvent } from '@/lib/desktop';
 
 // Ficha de un evento, como un afiche: el título va sobre la foto. Debajo, los datos en dos columnas
 // (cuándo / dónde), "¿Vas?" compacto y quién va. En fiestas que se repiten, además: "Lo que dicen"
@@ -83,6 +84,12 @@ function cuantoFalta(inicio: string, fin: string, ahora: number, tr: (k: string,
 
 export default function EventoScreen() {
   const { id, responder } = useLocalSearchParams<{ id: string; responder?: string }>();
+  return <EventDetail id={id} responder={responder} />;
+}
+
+// La ficha en sí. En la agenda de escritorio se muestra a la derecha de la lista (panel):
+// sin botón de volver, y las otras fechas se abren en el mismo panel.
+export function EventDetail({ id, responder, panel }: { id: string; responder?: string; panel?: boolean }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { token, usuario } = useSesion();
@@ -368,7 +375,7 @@ export default function EventoScreen() {
                     {evento.otrasFechas.map((f) => (
                       <Pressable
                         key={f.id}
-                        onPress={() => router.replace({ pathname: '/evento/[id]', params: { id: f.id } })}
+                        onPress={() => (panel ? selectEvent(f.id) : router.replace({ pathname: '/evento/[id]', params: { id: f.id } }))}
                         style={({ pressed }) => [styles.otraFecha, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.6 }]}>
                         <Texto v="mini" secundario style={{ fontWeight: '700' }}>{diaCorto(f.inicio)}</Texto>
                         <Texto style={styles.horaFecha}>{hora(f.inicio)}</Texto>
@@ -387,8 +394,8 @@ export default function EventoScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.arriba, { top: insets.top + 8 }]}>
-        <BotonFoto icono="chevron.left" etiqueta={tr('comun.volver')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <View style={[styles.arriba, { top: insets.top + 8 }, panel && { justifyContent: 'flex-end' }]}>
+        {panel ? null : <BotonFoto icono="chevron.left" etiqueta={tr('comun.volver')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
         <BotonFoto icono="square.and.arrow.up" etiqueta={tr('comun.compartir')} onPress={() => compartirEvento(evento.id, `${evento.titulo} · ${cuando} ${hora(evento.inicio)} · ${lugar}`)} />
       </View>
 

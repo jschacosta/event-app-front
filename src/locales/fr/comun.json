@@ -1000,5 +1000,9 @@
       "carnaval": "Carnaval"
     },
     "paraEstaNoche": "Guides pour ce soir"
+  },
+  "escritorio": {
+    "elige": "Choisissez un événement",
+    "eligeAyuda": "Sa fiche s'ouvre ici : l'heure, le lieu, les billets et comment y aller."
   }
 }
