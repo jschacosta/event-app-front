@@ -8,17 +8,23 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } f
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Autoria, nuevoPuntaje, pedirSesion, votarEn, Votos, type HiloResumen } from '@/components/opiniones';
+import { Autoria, nuevoPuntaje, pedirSesion, textoEliminado, votarEn, Votos, type Eliminado, type HiloResumen } from '@/components/opiniones';
 import { fuenteWeb, Icono, Texto } from '@/components/ui';
+import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { api, type Autor } from '@/lib/api';
+import { confirmar, mostrarError } from '@/lib/avisos';
 
-export type Comentario = { id: string; padre: string | null; texto: string; autor: Autor | null; fue: boolean; puntaje: number; miVoto: number; creado: string };
+export type Comentario = {
+  id: string; padre: string | null; texto: string; autor: Autor | null; fue: boolean; puntaje: number; miVoto: number; creado: string;
+  eliminado?: Eliminado | null; puedoEliminar?: boolean;
+};
 
 // Carga el hilo con sus respuestas y deja listas las acciones (votar, responder).
 // `volver` es la dirección a la que se vuelve después de entrar (si no hay sesión).
 export function useConversacion(hiloId: string | null, token: string | null, volver: Href) {
   const { t: tr } = useTranslation();
+  const { usuario } = useSesion();
   const [hilo, setHilo] = useState<HiloResumen | null>(null);
   const [comentarios, setComentarios] = useState<Comentario[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +85,40 @@ export function useConversacion(hiloId: string | null, token: string | null, vol
     }
   };
 
-  return { hilo, comentarios, error, texto, setTexto, respondiendo, setRespondiendo, enviando, votarHilo, votarComentario, enviar };
+  // Eliminar lo propio o, con permiso de moderación, quitar lo ajeno. Se pregunta antes y después se
+  // recarga: el servidor decide si queda el aviso ("[eliminado]") o si desaparece.
+  const preguntar = (propio: boolean, titulo: string, accion: () => Promise<unknown>) => {
+    confirmar(propio ? titulo : tr('opiniones.confirmarQuitar'), tr(propio ? 'opiniones.eliminar' : 'opiniones.quitar'), () => {
+      accion().then(cargar).catch(mostrarError);
+    });
+  };
+  const eliminarHilo = () => {
+    if (!token || !hilo?.puedoEliminar) return;
+    preguntar(hilo.autor?.id === usuario?.id, tr('opiniones.confirmarEliminarHilo'),
+      () => api(`/hilos/${hilo.id}`, { metodo: 'DELETE', token }));
+  };
+  const eliminarComentario = (c: Comentario) => {
+    if (!token || !c.puedoEliminar) return;
+    if (respondiendo?.id === c.id) setRespondiendo(null);
+    preguntar(c.autor?.id === usuario?.id, tr('opiniones.confirmarEliminarComentario'), () => api(`/comentarios/${c.id}`, { metodo: 'DELETE', token }));
+  };
+
+  return { hilo, comentarios, error, texto, setTexto, respondiendo, setRespondiendo, enviando, votarHilo, votarComentario, enviar, eliminarHilo, eliminarComentario };
 }
 export type Conversacion = ReturnType<typeof useConversacion>;
 
-function ItemComentario({ c, hijo, onVotar, onResponder }: { c: Comentario; hijo?: boolean; onVotar: (v: number) => void; onResponder: () => void }) {
+function ItemComentario({ c, hijo, onVotar, onResponder, onEliminar }: {
+  c: Comentario; hijo?: boolean; onVotar: (v: number) => void; onResponder: () => void; onEliminar: () => void;
+}) {
   const { t: tr } = useTranslation();
+  // Eliminado pero con respuestas: queda solo el aviso, para que la conversación se entienda.
+  if (c.eliminado) {
+    return (
+      <View style={[styles.comentario, hijo && styles.hijo]}>
+        <Texto v="detalle" secundario style={{ fontSize: 15, lineHeight: 21, fontStyle: 'italic' }}>{tr(textoEliminado(c.eliminado))}</Texto>
+      </View>
+    );
+  }
   return (
     <Animated.View entering={FadeIn.duration(180)} style={[styles.comentario, hijo && styles.hijo]}>
       <Autoria autor={c.autor} fue={c.fue} creado={c.creado} />
@@ -94,6 +128,11 @@ function ItemComentario({ c, hijo, onVotar, onResponder }: { c: Comentario; hijo
         <Pressable onPress={onResponder} hitSlop={8} accessibilityRole="button">
           {({ pressed }) => <Texto v="pie" secundario style={{ fontWeight: '700', opacity: pressed ? 0.5 : 1 }}>{tr('chat.responder')}</Texto>}
         </Pressable>
+        {c.puedoEliminar ? (
+          <Pressable onPress={onEliminar} hitSlop={8} accessibilityRole="button">
+            {({ pressed }) => <Texto v="pie" secundario style={{ fontWeight: '700', opacity: pressed ? 0.5 : 1 }}>{tr('opiniones.eliminar')}</Texto>}
+          </Pressable>
+        ) : null}
       </View>
     </Animated.View>
   );
@@ -111,12 +150,12 @@ export function ComentariosHilo({ c }: { c: Conversacion }) {
     <>
       {raices.map((x) => (
         <View key={x.id}>
-          <ItemComentario c={x} onVotar={(v) => c.votarComentario(x, v)} onResponder={() => c.setRespondiendo(x)} />
+          <ItemComentario c={x} onVotar={(v) => c.votarComentario(x, v)} onResponder={() => c.setRespondiendo(x)} onEliminar={() => c.eliminarComentario(x)} />
           {hijos(x.id).length ? (
             <View style={styles.rama}>
               <View style={[styles.riel, { backgroundColor: t.outline }]} />
               <View style={{ flex: 1 }}>
-                {hijos(x.id).map((h) => <ItemComentario key={h.id} c={h} hijo onVotar={(v) => c.votarComentario(h, v)} onResponder={() => c.setRespondiendo(h)} />)}
+                {hijos(x.id).map((h) => <ItemComentario key={h.id} c={h} hijo onVotar={(v) => c.votarComentario(h, v)} onResponder={() => c.setRespondiendo(h)} onEliminar={() => c.eliminarComentario(h)} />)}
               </View>
             </View>
           ) : null}
@@ -130,6 +169,7 @@ export function RedactarHilo({ c }: { c: Conversacion }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const insets = useSafeAreaInsets();
+  if (c.hilo?.eliminado) return null; // un hilo eliminado ya no recibe respuestas
   return (
     <View style={[styles.redactar, { paddingBottom: Math.max(insets.bottom, 10), borderTopColor: t.separator, backgroundColor: t.background }]}>
       {c.respondiendo ? (

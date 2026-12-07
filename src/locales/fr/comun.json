@@ -704,7 +704,14 @@
     "push": {
       "titulo": "C’était comment, {{titulo}} ?",
       "cuerpo": "Répondez à quelques questions rapides pour ceux qui iront la prochaine fois."
-    }
+    },
+    "eliminar": "Supprimer",
+    "eliminadoAutor": "[supprimé par son auteur]",
+    "quitadoModeracion": "[retiré par la modération]",
+    "confirmarEliminarHilo": "Supprimer cette discussion ?",
+    "confirmarEliminarComentario": "Supprimer cette réponse ?",
+    "confirmarQuitar": "Ce sera retiré pour tout le monde. L'original est conservé pour vérification.",
+    "quitar": "Retirer"
   },
   "notificaciones": {
     "canal": "Notifications",

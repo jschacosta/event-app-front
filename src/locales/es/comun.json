@@ -704,7 +704,14 @@
     "push": {
       "titulo": "¿Cómo estuvo {{titulo}}?",
       "cuerpo": "Responde unas preguntas rápidas para quienes van la próxima vez."
-    }
+    },
+    "eliminar": "Eliminar",
+    "eliminadoAutor": "[eliminado por su autor]",
+    "quitadoModeracion": "[quitado por moderación]",
+    "confirmarEliminarHilo": "¿Eliminar este hilo?",
+    "confirmarEliminarComentario": "¿Eliminar esta respuesta?",
+    "confirmarQuitar": "Se quitará para todos. El original queda guardado para revisión.",
+    "quitar": "Quitar"
   },
   "notificaciones": {
     "canal": "Avisos",

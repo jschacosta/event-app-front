@@ -41,7 +41,12 @@ export type DatosOpiniones = {
 export type HiloResumen = {
   id: string; titulo: string; texto: string; autor: Autor | null; fue: boolean; puntaje: number; respuestas: number; miVoto: number; creado: string;
   fuentes?: { titulo: string; url: string }[]; // solo en los hilos que abre Bora
+  // Como en Reddit: eliminado por su autor o quitado por moderación (llega sin texto ni autor).
+  eliminado?: Eliminado | null;
+  puedoEliminar?: boolean; // su autor o quien modera
 };
+export type Eliminado = 'autor' | 'moderacion';
+export const textoEliminado = (e: Eliminado) => (e === 'autor' ? 'opiniones.eliminadoAutor' : 'opiniones.quitadoModeracion');
 
 const VISIBLES = 4;
 const RESPUESTAS: Respuesta[] = ['si', 'mas', 'no'];
@@ -423,13 +428,18 @@ export function Autoria({ autor, fue, creado }: { autor: Autor | null; fue: bool
 
 function FilaHilo({ hilo, eventoId, onVotar }: { hilo: HiloResumen; eventoId: string; onVotar: (v: number) => void }) {
   const t = useTheme();
+  const { t: tr } = useTranslation();
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/evento/[id]/hilo/[hiloId]', params: { id: eventoId, hiloId: hilo.id } })}
       style={({ pressed }) => [styles.filaHilo, pressed && { backgroundColor: t.backgroundElement }]}>
       <Votos puntaje={hilo.puntaje} miVoto={hilo.miVoto} onVotar={onVotar} />
       <View style={{ flex: 1, gap: 3 }}>
-        <Texto v="cuerpoFuerte" style={{ fontSize: 15, lineHeight: 19 }} numberOfLines={2}>{hilo.titulo}</Texto>
+        {hilo.eliminado ? (
+          <Texto v="cuerpoFuerte" secundario style={{ fontSize: 15, lineHeight: 19, fontStyle: 'italic' }}>{tr(textoEliminado(hilo.eliminado))}</Texto>
+        ) : (
+          <Texto v="cuerpoFuerte" style={{ fontSize: 15, lineHeight: 19 }} numberOfLines={2}>{hilo.titulo}</Texto>
+        )}
         {hilo.texto ? <Texto v="pie" secundario numberOfLines={2}>{hilo.texto}</Texto> : null}
         <View style={styles.pieHilo}>
           <Autoria autor={hilo.autor} fue={hilo.fue} creado={hilo.creado} />

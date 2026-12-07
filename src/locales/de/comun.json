@@ -704,7 +704,14 @@
     "push": {
       "titulo": "Wie war {{titulo}}?",
       "cuerpo": "Beantworte ein paar kurze Fragen für alle, die nächstes Mal hingehen."
-    }
+    },
+    "eliminar": "Löschen",
+    "eliminadoAutor": "[vom Verfasser gelöscht]",
+    "quitadoModeracion": "[von der Moderation entfernt]",
+    "confirmarEliminarHilo": "Diesen Thread löschen?",
+    "confirmarEliminarComentario": "Diese Antwort löschen?",
+    "confirmarQuitar": "Es wird für alle entfernt. Das Original wird zur Prüfung aufbewahrt.",
+    "quitar": "Entfernen"
   },
   "notificaciones": {
     "canal": "Benachrichtigungen",

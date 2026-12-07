@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ComentariosHilo, RedactarHilo, useConversacion } from '@/components/conversacion-hilo';
 import { BotonVolver } from '@/components/desplazamiento';
-import { Autoria, Votos } from '@/components/opiniones';
+import { Autoria, textoEliminado, Votos } from '@/components/opiniones';
 import { Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
@@ -55,8 +55,14 @@ export default function HiloScreen() {
         <Texto v="cuerpoFuerte" numberOfLines={1} style={{ flex: 1 }}>{tr('opiniones.hilo')}</Texto>
       </View>
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <Autoria autor={hilo.autor} fue={hilo.fue} creado={hilo.creado} />
-        <Texto style={[styles.titulo, { color: t.text }]}>{hilo.titulo}</Texto>
+        {hilo.eliminado ? (
+          <Texto secundario style={[styles.titulo, { fontStyle: 'italic' }]}>{tr(textoEliminado(hilo.eliminado))}</Texto>
+        ) : (
+          <>
+            <Autoria autor={hilo.autor} fue={hilo.fue} creado={hilo.creado} />
+            <Texto style={[styles.titulo, { color: t.text }]}>{hilo.titulo}</Texto>
+          </>
+        )}
         {hilo.texto ? (hilo.autor?.oficial ? <TextoBora texto={hilo.texto} /> : <Texto style={{ fontSize: 16, lineHeight: 23 }}>{hilo.texto}</Texto>) : null}
         {hilo.fuentes?.length ? (
           <View style={{ gap: 4, marginTop: 6 }}>
@@ -69,8 +75,13 @@ export default function HiloScreen() {
           </View>
         ) : null}
         <View style={[styles.accionesHilo, { borderBottomColor: t.separator }]}>
-          <Votos horizontal puntaje={hilo.puntaje} miVoto={hilo.miVoto} onVotar={c.votarHilo} />
+          {hilo.eliminado ? null : <Votos horizontal puntaje={hilo.puntaje} miVoto={hilo.miVoto} onVotar={c.votarHilo} />}
           <Texto v="pie" secundario style={{ fontWeight: '600' }}>{tr('opiniones.respuestas', { count: hilo.respuestas })}</Texto>
+          {hilo.puedoEliminar ? (
+            <Pressable onPress={c.eliminarHilo} hitSlop={8} accessibilityRole="button" style={{ marginLeft: 'auto' }}>
+              {({ pressed }) => <Texto v="pie" secundario style={{ fontWeight: '700', opacity: pressed ? 0.5 : 1 }}>{tr('opiniones.eliminar')}</Texto>}
+            </Pressable>
+          ) : null}
         </View>
         <ComentariosHilo c={c} />
       </ScrollView>

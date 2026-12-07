@@ -704,7 +704,14 @@
     "push": {
       "titulo": "How was {{titulo}}?",
       "cuerpo": "Answer a few quick questions for the people going next time."
-    }
+    },
+    "eliminar": "Delete",
+    "eliminadoAutor": "[deleted by its author]",
+    "quitadoModeracion": "[removed by moderators]",
+    "confirmarEliminarHilo": "Delete this thread?",
+    "confirmarEliminarComentario": "Delete this reply?",
+    "confirmarQuitar": "It will be removed for everyone. The original is kept for review.",
+    "quitar": "Remove"
   },
   "notificaciones": {
     "canal": "Notifications",
