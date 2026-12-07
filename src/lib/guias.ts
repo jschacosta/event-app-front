@@ -9,6 +9,8 @@ export type IdiomaGuia = (typeof IDIOMAS_GUIA)[number];
 export type GuiaResumen = {
   id: string; clave: string; tema: TemaGuia; titulo: string; slug: string; resumen: string;
   puntaje: number; respuestas: number; miVoto: number; actualizada: string;
+  // Para el buscador: el texto completo en plano, el barrio y los géneros (el servidor viejo no los manda).
+  texto?: string; barrio?: string | null; generos?: string[];
 };
 
 export type EventoGuia = { id: string; titulo: string; imagen: string | null; inicio: string; fin: string; lugar: string | null; barrio: string | null; generos: string[] };

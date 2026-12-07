@@ -999,7 +999,12 @@
       "cultura": "Cultura carioca",
       "carnaval": "Carnaval"
     },
-    "paraEstaNoche": "Guías para esta noche"
+    "paraEstaNoche": "Guías para esta noche",
+    "buscar": "Buscar: metro, seguridad, Lapa…",
+    "resultados_one": "{{count}} guía para «{{consulta}}»",
+    "resultados_other": "{{count}} guías para «{{consulta}}»",
+    "sinResultados": "No hay guías sobre «{{consulta}}»",
+    "pruebaCon": "Prueba con uno de estos temas:"
   },
   "escritorio": {
     "contraerMenu": "Contraer menú",

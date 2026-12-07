@@ -2,7 +2,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { type ComponentRef, type Ref, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming, ZoomIn, ZoomOut } from 'react-native-reanimated';
@@ -49,9 +49,9 @@ export function BotonCiudad({ grande }: { grande?: boolean }) {
 }
 
 // ---------- Buscador ----------
-export function BarraBusqueda({ valor, onCambio, placeholder, autoFocus, onFocus, onBlur }: {
+export function BarraBusqueda({ valor, onCambio, placeholder, autoFocus, onFocus, onBlur, ref }: {
   valor: string; onCambio: (v: string) => void; placeholder: string;
-  autoFocus?: boolean; onFocus?: () => void; onBlur?: () => void;
+  autoFocus?: boolean; onFocus?: () => void; onBlur?: () => void; ref?: Ref<ComponentRef<typeof TextInput>>;
 }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -59,8 +59,11 @@ export function BarraBusqueda({ valor, onCambio, placeholder, autoFocus, onFocus
     <View style={[styles.busqueda, { backgroundColor: t.backgroundElement }]}>
       <IconoBora nombre="buscar" tamano={18} color={t.textSecondary} />
       <TextInput
+        ref={ref}
         value={valor}
         onChangeText={onCambio}
+        // En el computador, Esc borra la búsqueda.
+        onKeyPress={(e) => { if (e.nativeEvent.key === 'Escape' && valor) onCambio(''); }}
         placeholder={placeholder}
         placeholderTextColor={t.textSecondary}
         returnKeyType="search"

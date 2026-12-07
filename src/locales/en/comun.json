@@ -999,7 +999,12 @@
       "cultura": "Local culture",
       "carnaval": "Carnival"
     },
-    "paraEstaNoche": "Guides for tonight"
+    "paraEstaNoche": "Guides for tonight",
+    "buscar": "Search: metro, safety, Lapa…",
+    "resultados_one": "{{count}} guide for “{{consulta}}”",
+    "resultados_other": "{{count}} guides for “{{consulta}}”",
+    "sinResultados": "No guides about “{{consulta}}”",
+    "pruebaCon": "Try one of these topics:"
   },
   "escritorio": {
     "contraerMenu": "Collapse menu",

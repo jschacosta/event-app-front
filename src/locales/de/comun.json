@@ -999,7 +999,12 @@
       "cultura": "Carioca-Kultur",
       "carnaval": "Karneval"
     },
-    "paraEstaNoche": "Guides für heute Abend"
+    "paraEstaNoche": "Guides für heute Abend",
+    "buscar": "Suchen: Metro, Sicherheit, Lapa…",
+    "resultados_one": "{{count}} Guide zu „{{consulta}}“",
+    "resultados_other": "{{count}} Guides zu „{{consulta}}“",
+    "sinResultados": "Keine Guides zu „{{consulta}}“",
+    "pruebaCon": "Probiere eines dieser Themen:"
   },
   "escritorio": {
     "contraerMenu": "Menü einklappen",
