@@ -303,7 +303,7 @@
     "descripcionPie": "Optional. Shown at the top of the channel.",
     "descripcionEjemplo": "We're meeting at 9 pm at…",
     "conClave": "Password",
-    "clavePie": "Only people with the password can join. Share it along with the link.",
+    "clavePie": "Only people with the password can join (8+ characters, with letters and numbers). Share it along with the link.",
     "librePie": "Anyone at the event can join.",
     "crearCanal": "Create channel",
     "creadoPrivado": "Done. Share the link and the password with the people you want to invite.",

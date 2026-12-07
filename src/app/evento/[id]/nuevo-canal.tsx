@@ -56,7 +56,9 @@ export default function NuevoCanalScreen() {
   const [creado, setCreado] = useState<CanalPropio | null>(null);
   const [copiado, setCopiado] = useState(false);
 
-  const valido = nombre.trim().length >= 3 && (!conClave || clave.trim().length >= 4);
+  // Igual que el servidor: 8 caracteres o más, con letras y números.
+  const claveOk = (c: string) => c.length >= 8 && /\p{L}/u.test(c) && /\d/.test(c);
+  const valido = nombre.trim().length >= 3 && (!conClave || claveOk(clave.trim()));
 
   const crear = async () => {
     setOcupado(true);

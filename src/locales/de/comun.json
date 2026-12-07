@@ -303,7 +303,7 @@
     "descripcionPie": "Optional. Wird oben im Kanal angezeigt.",
     "descripcionEjemplo": "Wir treffen uns um 21 Uhr bei…",
     "conClave": "Mit Passwort",
-    "clavePie": "Nur wer das Passwort hat, kann beitreten. Teil es zusammen mit dem Link.",
+    "clavePie": "Nur wer das Passwort hat, kann beitreten (mindestens 8 Zeichen, mit Buchstaben und Zahlen). Teil es zusammen mit dem Link.",
     "librePie": "Alle beim Event können beitreten.",
     "crearCanal": "Kanal erstellen",
     "creadoPrivado": "Fertig. Teil den Link und das Passwort mit den Leuten, die du einladen willst.",

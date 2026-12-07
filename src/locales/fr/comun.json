@@ -303,7 +303,7 @@
     "descripcionPie": "Facultatif. Affichée en haut du canal.",
     "descripcionEjemplo": "On se retrouve à 21 h à…",
     "conClave": "Mot de passe",
-    "clavePie": "Seules les personnes avec le mot de passe peuvent entrer. Partagez-le avec le lien.",
+    "clavePie": "Seules les personnes avec le mot de passe peuvent entrer (8 caractères ou plus, avec des lettres et des chiffres). Partagez-le avec le lien.",
     "librePie": "Toute personne de l’événement peut entrer.",
     "crearCanal": "Créer le canal",
     "creadoPrivado": "C’est fait. Partagez le lien et le mot de passe avec les personnes à inviter.",

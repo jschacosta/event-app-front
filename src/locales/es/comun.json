@@ -303,7 +303,7 @@
     "descripcionPie": "Opcional. Se muestra arriba del canal.",
     "descripcionEjemplo": "Nos juntamos a las 21:00 en…",
     "conClave": "Con contraseña",
-    "clavePie": "Solo entran quienes tengan la contraseña. Compártela junto con el link.",
+    "clavePie": "Solo entran quienes tengan la contraseña (8 caracteres o más, con letras y números). Compártela junto con el link.",
     "librePie": "Cualquier persona del evento puede entrar.",
     "crearCanal": "Crear canal",
     "creadoPrivado": "Listo. Comparte el link y la contraseña con quienes quieras invitar.",
