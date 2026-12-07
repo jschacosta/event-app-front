@@ -4,9 +4,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image as ImagenRN, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image as ImagenRN, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera } from '@/components/bandera';
 import { AjustarFoto, type ImagenElegida } from '@/components/ajustar-foto';
 import { RuedaFecha } from '@/components/rueda-fecha';
@@ -163,7 +164,7 @@ export default function EditarPerfilScreen() {
       <View style={[styles.barra, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8, borderBottomColor: t.separator }]}>
         <BotonTexto texto={tr('comun.cancelar')} onPress={cerrar} />
         <Texto v="cuerpoFuerte">{tr('editarPerfil.titulo')}</Texto>
-        {guardando ? <ActivityIndicator /> : <BotonTexto texto={tr('comun.guardar')} onPress={guardar} />}
+        {guardando ? <Cargando /> : <BotonTexto texto={tr('comun.guardar')} onPress={guardar} />}
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.contenido, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
@@ -176,7 +177,7 @@ export default function EditarPerfilScreen() {
           <View>
           <Pressable onPress={elegirFotoPerfil} disabled={subiendoPerfil} accessibilityRole="button" accessibilityLabel={tr('editarPerfil.cambiarFoto')}
             style={({ pressed }) => [styles.avatar, { backgroundColor: t.card }, pressed && { opacity: 0.8 }]}>
-            {subiendoPerfil ? <ActivityIndicator /> : fotos[0]
+            {subiendoPerfil ? <Cargando /> : fotos[0]
               ? <Image source={{ uri: fotos[0] }} style={StyleSheet.absoluteFill} contentFit="cover" />
               : <Text style={{ color: t.textSecondary, fontSize: 40, fontWeight: '600' }}>{(usuario.nombre ?? '?').charAt(0)}</Text>}
           </Pressable>
@@ -203,7 +204,7 @@ export default function EditarPerfilScreen() {
               ))}
               {fotos.length < MAX_FOTOS && (
                 <Pressable onPress={agregarFoto} disabled={subiendo} accessibilityLabel={tr('editarPerfil.agregarFoto')} style={[styles.foto, styles.agregar, { borderColor: t.chevron }]}>
-                  {subiendo ? <ActivityIndicator /> : <Icono nombre="plus" tamano={26} color={t.accentText} />}
+                  {subiendo ? <Cargando /> : <Icono nombre="plus" tamano={26} color={t.accentText} />}
                 </Pressable>
               )}
             </View>

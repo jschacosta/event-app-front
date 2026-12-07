@@ -6,9 +6,10 @@ import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-ro
 import Head from 'expo-router/head';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { ComentariosHilo, RedactarHilo, useConversacion } from '@/components/conversacion-hilo';
 import { BotonVolver } from '@/components/desplazamiento';
 import { FotoEvento } from '@/components/foto-evento';
@@ -71,7 +72,7 @@ export default function GuiaScreen() {
             <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('hilos.noEncontrada')}</Texto>
             <BotonPrincipal texto={tr('hilos.otras')} onPress={() => router.replace('/hilos')} />
           </>
-        ) : <ActivityIndicator />}
+        ) : <Cargando />}
       </View>
     );
   }

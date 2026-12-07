@@ -2,8 +2,9 @@
 // "Actualizando Bora" usa el mismo açaí y el logo de la pantalla de carga: se siente parte del arranque.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, AppState, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { Cargando } from '@/components/cargando';
 import { IconoBora } from '@/components/iconos-bora';
 import { Logo } from '@/components/logo';
 import { Texto } from '@/components/ui';
@@ -60,7 +61,7 @@ export function ControlVersion() {
             <Texto v="titulo" style={styles.titulo}>{t('version.actualizando')}</Texto>
             <Texto v="detalle" style={styles.texto}>{t('version.actualizandoTexto')}</Texto>
           </View>
-          <ActivityIndicator color="#FFFFFF" />
+          <Cargando chico color="#FFFFFF" />
         </View>
       </Modal>
       <Modal visible={Boolean(bloqueo)} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>

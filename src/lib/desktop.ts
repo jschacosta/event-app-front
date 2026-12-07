@@ -7,11 +7,21 @@ import { Platform, useWindowDimensions } from 'react-native';
 export const DESKTOP_MIN = 1024;
 export const TABLET_MIN = 700;
 export const SIDEBAR_WIDTH = 232;
-export const SIDEBAR_COLLAPSED = 76;
+export const SIDEBAR_COLLAPSED = 80;
 export const PANEL_WIDTH = 560;
 // Con una ficha abierta y menos de este ancho, el menú se contrae solo para dejar espacio a la lista.
 const AUTO_COLLAPSE_BELOW = 1500;
 export const COLUMN_WIDTH = 720;
+
+// Movimiento del escritorio: rápido al partir y suave al llegar. Lo que se mueve o cambia de tamaño
+// tarda MOVE_MS; colores y fundidos, FADE_MS. Con «reducir movimiento» del sistema, todo es instantáneo.
+const reduceMotion = Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+export const MOVE_MS = reduceMotion ? 0 : 240;
+export const FADE_MS = reduceMotion ? 0 : 150;
+export function transition(props: string, ms = MOVE_MS) {
+  return { transitionProperty: props, transitionDuration: `${ms}ms`, transitionTimingFunction: EASE } as object;
+}
 
 export function useLayoutMode(): 'phone' | 'tablet' | 'desktop' {
   const { width } = useWindowDimensions();

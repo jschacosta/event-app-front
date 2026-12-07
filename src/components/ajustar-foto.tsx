@@ -4,9 +4,10 @@ import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Icono, Texto } from '@/components/ui';
 import { mostrarError } from '@/lib/avisos';
 
@@ -153,7 +154,7 @@ function Editor({ imagen, onListo, onCancelar }: { imagen: ImagenElegida; onList
           <Icono nombre="magnifyingglass" tamano={20} color="rgba(255,255,255,0.9)" />
         </View>
         <Pressable onPress={usar} disabled={guardando} style={({ pressed }) => [styles.boton, pressed && { opacity: 0.85 }]}>
-          {guardando ? <ActivityIndicator color="#000" /> : <Texto v="cuerpoFuerte" style={{ color: '#000000' }}>{t('ajustar.usar')}</Texto>}
+          {guardando ? <Cargando chico color="#000" /> : <Texto v="cuerpoFuerte" style={{ color: '#000000' }}>{t('ajustar.usar')}</Texto>}
         </Pressable>
       </View>
     </View>

@@ -10,13 +10,13 @@ import { SymbolView } from 'expo-symbols';
 import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type StyleProp, type TextInputProps, type TextStyle,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle,
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Cargando } from '@/components/cargando';
 import { FOTOS_INTRO } from '@/components/intro/escenas';
 import { fuenteWeb } from '@/components/ui';
 
@@ -74,7 +74,7 @@ export function BotonAuth({ variante, texto, onPress, ocupado, deshabilitado }: 
         variante === 'correo' || variante === 'vidrio' ? s.bordeVidrio : null,
         (pressed || deshabilitado) && { opacity: deshabilitado ? 0.45 : 0.82 },
       ]}>
-      {ocupado ? <ActivityIndicator color={color} /> : (
+      {ocupado ? <Cargando chico color={color} /> : (
         <>
           {icono ? <View style={s.icono}>{icono}</View> : null}
           <Text style={[s.textoBoton, { color, fontFamily: fuenteWeb }]}>{texto}</Text>

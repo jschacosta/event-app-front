@@ -5,12 +5,12 @@ import * as Haptics from 'expo-haptics';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type NativeScrollEvent, type NativeSyntheticEvent,
+  Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { BotonTexto, Icono, fuenteWeb } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
@@ -128,7 +128,7 @@ export const GrillaGifs = memo(function GrillaGifs({ gifs, ancho, onElegir, onFi
           ))}
         </View>
       ))}
-      {cargando ? <ActivityIndicator style={styles.cargando} /> : null}
+      {cargando ? <Cargando style={styles.cargando} /> : null}
     </ScrollView>
   );
 });

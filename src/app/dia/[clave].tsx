@@ -3,10 +3,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { BotonArriba, BotonVolver, EncabezadoCompacto, useDesplazamiento } from '@/components/desplazamiento';
 import { ListaEventos } from '@/components/fila-evento';
 import { BarraBusqueda, FilaGeneros, IconoVacio } from '@/components/filtros';
@@ -108,7 +109,7 @@ export default function DiaScreen() {
         </View>
 
         {eventos === null ? (
-          <ActivityIndicator style={{ marginTop: 48 }} />
+          <Cargando style={{ marginTop: 48 }} />
         ) : lista.length === 0 ? (
           <View style={styles.vacio}>
             <IconoVacio nombre={buscando ? 'magnifyingglass' : 'calendar'} />

@@ -6,9 +6,10 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Icono, Pildora, Texto } from '@/components/ui';
 import { BottomTabInset, FuenteTitulo, MaxContentWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -84,7 +85,7 @@ export default function ExperienciasScreen() {
 
         {!catalogo ? (
           <View style={styles.cargando}>
-            {error ? <Texto secundario style={{ textAlign: 'center' }}>{tr('experiencias.error')}</Texto> : <ActivityIndicator />}
+            {error ? <Texto secundario style={{ textAlign: 'center' }}>{tr('experiencias.error')}</Texto> : <Cargando />}
           </View>
         ) : (
           <>

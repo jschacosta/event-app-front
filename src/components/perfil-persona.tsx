@@ -8,10 +8,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Linking, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, Linking, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera, Banderas } from '@/components/bandera';
 import { FotoEvento } from '@/components/foto-evento';
 import { IconoBora } from '@/components/iconos-bora';
@@ -184,7 +185,7 @@ export function PerfilPersona({ autor, edad, token, onCerrar, onBloquear, onRepo
               ) : null}
 
               {!listo ? (
-                <View style={styles.cargando}><ActivityIndicator color={t.textSecondary} /></View>
+                <View style={styles.cargando}><Cargando chico /></View>
               ) : listo.error ? (
                 <Texto v="detalle" secundario style={{ textAlign: 'center', paddingVertical: 20 }}>{tr('persona.error')}</Texto>
               ) : p ? (

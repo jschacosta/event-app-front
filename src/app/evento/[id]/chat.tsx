@@ -5,8 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator, BackHandler, FlatList, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions,
-  type NativeScrollEvent, type NativeSyntheticEvent,
+  BackHandler, FlatList, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useKeyboardHandler, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
@@ -14,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { HojaAsistentes } from '@/components/asistentes';
 import { Bandera } from '@/components/bandera';
 import { HojaEditarCanal } from '@/components/chat/editar-canal';
@@ -1214,7 +1214,7 @@ export default function ChatScreen() {
         style={{ flex: 1 }}>
         {modo !== 'lista' ? <FondoEvento imagen={evento?.imagen} generos={evento?.generos} /> : null}
         {modo === 'cargando' ? (
-          <View style={styles.centro}><ActivityIndicator /></View>
+          <View style={styles.centro}><Cargando /></View>
         ) : enLista && topicos.topicos ? (
           <ListaTopicos
             topicos={topicos.topicos}
@@ -1237,7 +1237,7 @@ export default function ChatScreen() {
         ) : estado === 'clave' ? (
           <PanelClave canal={canal} onDentro={() => { cargarCanales(); reintentar(); topicos.recargar(); }} />
         ) : estado === 'conectando' && !mensajes.length ? (
-          <View style={styles.centro}><ActivityIndicator /></View>
+          <View style={styles.centro}><Cargando /></View>
         ) : estado === 'cerrado' || (estado === 'error' && !mensajes.length) ? (
           <View style={styles.centro}>
             <Text style={styles.aviso}>{estado === 'cerrado' ? error ?? tr('canales.yaNoExiste') : error ?? tr('chat.errorAbrir')}</Text>

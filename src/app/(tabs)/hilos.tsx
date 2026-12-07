@@ -3,9 +3,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Pildora } from '@/components/filtros';
 import { nuevoPuntaje, pedirSesion, votarEn, Votos } from '@/components/opiniones';
 import { BotonPrincipal, Icono, Texto } from '@/components/ui';
@@ -94,7 +95,7 @@ export default function HilosScreen() {
                 <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('comun.noSePudo')}</Texto>
                 <BotonPrincipal texto={tr('comun.reintentar')} onPress={cargar} />
               </View>
-            ) : <ActivityIndicator style={{ marginTop: 40 }} />
+            ) : <Cargando style={{ marginTop: 40 }} />
           ) : lista.length === 0 ? (
             <View style={styles.vacio}>
               <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('hilos.vacio')}</Texto>

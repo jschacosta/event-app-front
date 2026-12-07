@@ -3,9 +3,10 @@
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, LinearTransition, ZoomIn } from 'react-native-reanimated';
 
+import { Cargando } from '@/components/cargando';
 import { Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
@@ -131,7 +132,7 @@ export function TarjetaAqui({ aqui, onCambio }: {
           aqui.mio ? { backgroundColor: t.background } : { backgroundColor: t.accent },
           pressed && { opacity: 0.75 },
         ]}>
-        {aqui.ocupado ? <ActivityIndicator color={aqui.mio ? t.text : t.onAccent} /> : (
+        {aqui.ocupado ? <Cargando chico color={aqui.mio ? t.text : t.onAccent} /> : (
           <>
             <Icono nombre={aqui.mio ? 'checkmark.circle.fill' : 'location.fill'} tamano={18} color={aqui.mio ? t.text : t.onAccent} peso="semibold" />
             <Texto v="cuerpoFuerte" style={{ color: aqui.mio ? t.text : t.onAccent }}>{tr(aqui.mio ? 'aqui.estas' : 'aqui.boton')}</Texto>

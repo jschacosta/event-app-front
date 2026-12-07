@@ -3,10 +3,11 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera } from '@/components/bandera';
 import { ModalBloquear } from '@/components/seguridad';
 import { BotonTexto, Grupo, Texto } from '@/components/ui';
@@ -44,7 +45,7 @@ export default function BloqueadosScreen() {
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.contenido, { paddingBottom: insets.bottom + 32 }]}>
-        {error ? <Texto secundario style={{ textAlign: 'center' }}>{error}</Texto> : personas === null ? <ActivityIndicator /> : (
+        {error ? <Texto secundario style={{ textAlign: 'center' }}>{error}</Texto> : personas === null ? <Cargando /> : (
           <Grupo pie={tr('bloqueos.pie')}>
             {personas.length ? personas.map((p) => (
               <Animated.View key={p.id} exiting={FadeOut.duration(150)} layout={LinearTransition.duration(200)} style={styles.fila}>

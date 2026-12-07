@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View, type FlatList } from 'react-native';
-import Animated, { FadeIn, FadeOut, SlideInRight } from 'react-native-reanimated';
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View, type FlatList } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Banderas } from '@/components/bandera';
 import { HojaCalendario } from '@/components/calendario';
 import { BotonArriba, EncabezadoCompacto, useDesplazamiento } from '@/components/desplazamiento';
@@ -32,7 +33,7 @@ import { precargarEvento } from '@/lib/precarga';
 import { FotoEvento, precargarFoto } from '@/components/foto-evento';
 import { distancia, pedirPosicion, textoDistancia, usePosicion, type Posicion } from '@/lib/ubicacion';
 import { CHAT_ACTIVO } from '@/lib/funciones';
-import { COLUMN_WIDTH, PANEL_WIDTH, openEvent, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
+import { COLUMN_WIDTH, FADE_MS, MOVE_MS, PANEL_WIDTH, openEvent, transition, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
 import { EventDetail } from '@/app/evento/[id]/index';
 
 // Agenda de Bora, armada como un line-up: el número del día va grande en su propia columna,
@@ -52,7 +53,7 @@ const TarjetaAhora = memo(function TarjetaAhora({ evento }: { evento: Evento }) 
   const { t: tr } = useTranslation();
   const a = evento.asistencia;
   return (
-    <Pressable onHoverIn={() => precargarFoto(evento.imagen)} onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed }) => [styles.ahora, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.8 }]}>
+    <Pressable onHoverIn={() => precargarFoto(evento.imagen)} onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.ahora, styles.colorSuave, { backgroundColor: hovered ? t.backgroundSelected : t.backgroundElement }, pressed && { opacity: 0.8 }]}>
       <View style={[styles.fotoAhora, { backgroundColor: t.backgroundSelected }]}>
         {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
       </View>
@@ -85,7 +86,7 @@ const FilaLineup = memo(function FilaLineup({ evento, repeticiones, conDia, metr
       onPressIn={() => precargarEvento(evento)}
       onPress={() => abrir(evento)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        styles.fila,
+        styles.fila, styles.colorSuave,
         (pressed || hovered) && { backgroundColor: t.backgroundElement },
         elegido && { backgroundColor: t.backgroundSelected },
       ]}>
@@ -197,6 +198,15 @@ export default function AgendaScreen() {
     setAgendaPanel(escritorio);
     return () => setAgendaPanel(false);
   }, [escritorio]));
+  // Ficha que se ve: la elegida o, al cerrarla, la anterior hasta que termina de irse.
+  const [ultimo, setUltimo] = useState(id);
+  if (id && id !== ultimo) setUltimo(id);
+  useEffect(() => {
+    if (id) return;
+    const fin = setTimeout(() => setUltimo(null), MOVE_MS);
+    return () => clearTimeout(fin);
+  }, [id]);
+  const mostrado = id ?? ultimo;
   useEffect(() => {
     if (!escritorio || !id) return;
     const alTeclear = (e: KeyboardEvent) => { if (e.key === 'Escape') selectEvent(null); };
@@ -208,11 +218,17 @@ export default function AgendaScreen() {
   return (
     <View style={styles.escritorio}>
       <View style={styles.columnaLista}><Agenda /></View>
-      {id ? (
-        <Animated.View key={id} entering={SlideInRight.duration(220)} style={[styles.panel, { borderLeftColor: t.separator }]}>
-          <EventDetail id={id} panel />
-        </Animated.View>
-      ) : null}
+      {/* El panel crece y se achica (la lista se acomoda al mismo ritmo); la ficha va pegada a su borde
+          derecho, así se ve entrar desde el costado. Al cerrarla se sigue viendo mientras se va. */}
+      <View style={[styles.panel, { width: id ? PANEL_WIDTH : 0, borderLeftColor: t.separator }, mostrado && styles.panelBorde]}>
+        {mostrado ? (
+          <View style={styles.panelFicha}>
+            <Animated.View key={mostrado} entering={FadeIn.duration(FADE_MS)} style={{ flex: 1 }}>
+              <EventDetail id={mostrado} panel />
+            </Animated.View>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -431,7 +447,7 @@ function Agenda() {
         onEndReached={() => { if (desplazada.current || secciones.length < 3) masDias(); }}
         onEndReachedThreshold={1.5}
         ListFooterComponent={mostrarSecciones && !dia && (cargandoMas || hayMas(agenda)) ? (
-          <View style={styles.cargandoMas}><ActivityIndicator color={t.textSecondary} /></View>
+          <View style={styles.cargandoMas}><Cargando chico /></View>
         ) : undefined}
         ListHeaderComponent={<View style={{ paddingTop: insets.top + 10 }}>
           <View style={styles.encabezado}>
@@ -479,7 +495,7 @@ function Agenda() {
             <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.margen}>
               <Texto v="pie" secundario style={styles.cuenta}>{tr('agenda.resultados', { count: resultados.length })}</Texto>
               {resultados.length === 0 && esperandoServidor ? (
-                <View style={styles.cargandoMas}><ActivityIndicator color={t.textSecondary} /></View>
+                <View style={styles.cargandoMas}><Cargando chico /></View>
               ) : resultados.length === 0 ? (
                 <View style={styles.vacio}>
                   <IconoVacio nombre="magnifyingglass" />
@@ -548,7 +564,10 @@ const styles = StyleSheet.create({
   escritorio: { flex: 1, flexDirection: 'row' },
   columnaLista: { flex: 1, minWidth: 0, maxWidth: 900, marginHorizontal: 'auto' } as object,
   columnaTablet: { flex: 1, width: '100%', maxWidth: COLUMN_WIDTH, alignSelf: 'center' },
-  panel: { width: PANEL_WIDTH, flexShrink: 0, borderLeftWidth: StyleSheet.hairlineWidth },
+  panel: { flexShrink: 0, overflow: 'hidden', ...transition('width') } as object,
+  colorSuave: transition('background-color, opacity', FADE_MS),
+  panelBorde: { borderLeftWidth: StyleSheet.hairlineWidth },
+  panelFicha: { position: 'absolute', top: 0, bottom: 0, right: 0, width: PANEL_WIDTH },
   pantalla: { flex: 1, alignItems: 'center' },
   scroll: { width: '100%' },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },

@@ -3,8 +3,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Cargando } from '@/components/cargando';
 import { BotonPrincipal, Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
@@ -34,7 +35,7 @@ export default function AbrirCanalScreen() {
   const irAlInicio = () => router.replace('/');
 
   if (!problema && !aunNoAbre) {
-    return <View style={[styles.centro, { backgroundColor: t.background }]}><ActivityIndicator /></View>;
+    return <View style={[styles.centro, { backgroundColor: t.background }]}><Cargando /></View>;
   }
   return (
     <View style={[styles.centro, { backgroundColor: t.background }]}>

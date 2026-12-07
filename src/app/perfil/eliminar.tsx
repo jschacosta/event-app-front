@@ -3,9 +3,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { BotonTexto, Icono, Texto } from '@/components/ui';
 import { MaxContentWidth } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
@@ -93,7 +94,7 @@ export default function EliminarCuentaScreen() {
             { backgroundColor: t.danger, opacity: !entiendo ? 0.35 : pressed ? 0.8 : 1 },
           ]}>
           {ocupado
-            ? <ActivityIndicator color="#FFFFFF" />
+            ? <Cargando chico color="#FFFFFF" />
             : <Texto v="cuerpoFuerte" style={{ color: '#FFFFFF' }}>{tr('eliminarCuenta.boton')}</Texto>}
         </Pressable>
       </ScrollView>

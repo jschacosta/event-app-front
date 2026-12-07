@@ -3,9 +3,10 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
+import { Cargando } from '@/components/cargando';
 import { Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
@@ -86,7 +87,7 @@ export function ModalExplicacion({ visible, icono, titulo, intro, puntos, childr
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.boton, { backgroundColor: colorAccion }, (pressed || deshabilitada) && { opacity: deshabilitada ? 0.4 : 0.8 }]}>
                 {ocupado
-                  ? <ActivityIndicator color={destructiva ? '#FFFFFF' : t.onAccent} />
+                  ? <Cargando chico color={destructiva ? '#FFFFFF' : t.onAccent} />
                   : <Texto v="cuerpoFuerte" style={{ color: destructiva ? '#FFFFFF' : t.onAccent }}>{accion}</Texto>}
               </Pressable>
               <Pressable onPress={onCerrar} accessibilityRole="button" style={({ pressed }) => [styles.boton, pressed && { opacity: 0.6 }]}>

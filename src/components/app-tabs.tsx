@@ -13,7 +13,7 @@ import { Texto } from '@/components/ui';
 import { BottomTabInset, FuenteTitulo } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CHAT_ACTIVO } from '@/lib/funciones';
-import { COLUMN_WIDTH, SIDEBAR_COLLAPSED, SIDEBAR_WIDTH, toggleSidebar, useLayoutMode, useSidebarCollapsed } from '@/lib/desktop';
+import { COLUMN_WIDTH, FADE_MS, SIDEBAR_COLLAPSED, SIDEBAR_WIDTH, toggleSidebar, transition, useLayoutMode, useSidebarCollapsed } from '@/lib/desktop';
 import { textoCuenta, useSincronizarNoLeidos } from '@/lib/no-leidos';
 
 // Barra de Bora: solo palabras, en la misma letra condensada del line-up de la agenda.
@@ -51,10 +51,11 @@ function Boton({ isFocused, texto, cuenta, lateral, icono, contraido, onPress, .
       accessibilityLabel={texto}
       {...(contraido ? { title: texto } : null)}
       style={({ hovered }: { hovered?: boolean }) => [lateral ? styles.botonLateral : styles.boton, lateral && hovered && !isFocused && { backgroundColor: t.backgroundElement }]}>
-      <View style={lateral ? [styles.palabraLateral, contraido && styles.palabraContraida] : styles.palabra}>
+      <View style={lateral ? styles.palabraLateral : styles.palabra}>
         <Animated.View style={[lateral ? styles.marcaLateral : styles.marca, { backgroundColor: t.accent }, barra]} />
-        {lateral && icono ? <IconoBora nombre={icono} tamano={24} color={isFocused ? t.text : t.textSecondary} grosor={isFocused ? 2.2 : 1.8} /> : null}
-        {contraido ? null : <Texto style={[lateral ? styles.textoLateral : styles.texto, { color: isFocused ? t.text : t.textSecondary }]}>{texto}</Texto>}
+        {lateral && icono ? <View style={styles.fijo}><IconoBora nombre={icono} tamano={24} color={isFocused ? t.text : t.textSecondary} grosor={isFocused ? 2.2 : 1.8} /></View> : null}
+        {/* En el menú contraído las palabras no se quitan: se desvanecen mientras el menú se angosta. */}
+        <Texto numberOfLines={1} style={[lateral ? styles.textoLateral : styles.texto, { color: isFocused ? t.text : t.textSecondary }, lateral && styles.desvanecer, contraido && styles.oculto]}>{texto}</Texto>
         {cuenta ? <Texto style={[styles.cuenta, { color: t.accentText }]}>{textoCuenta(cuenta)}</Texto> : null}
       </View>
     </Pressable>
@@ -74,14 +75,16 @@ export default function AppTabs() {
   const anchoMenu = contraido ? SIDEBAR_COLLAPSED : SIDEBAR_WIDTH;
   return (
     <Tabs>
-      <TabSlot style={[{ height: '100%', marginLeft: lateral ? anchoMenu : 0 }, lateral && styles.transicion]} />
+      <TabSlot style={[{ height: '100%', marginLeft: lateral ? anchoMenu : 0 }, lateral && styles.mover]} />
       <TabList
         style={lateral
-          ? [styles.lateral, styles.transicion, { width: anchoMenu, borderRightColor: t.separator, backgroundColor: t.background }, contraido && { paddingHorizontal: 10 }]
+          ? [styles.lateral, styles.mover, { width: anchoMenu, borderRightColor: t.separator, backgroundColor: t.background }]
           : [styles.barra, { height: BottomTabInset + insets.bottom, paddingBottom: insets.bottom, borderTopColor: t.separator },
             modo === 'tablet' && { paddingHorizontal: Math.max(8, (ancho - COLUMN_WIDTH) / 2) }]}>
         {lateral ? (
-          <View style={[styles.logo, contraido && styles.logoContraido]}><Logo alto={contraido ? 18 : 34} /></View>
+          <View style={styles.logo}>
+            <View style={[styles.logoEscala, contraido && styles.logoChico]}><Logo alto={34} /></View>
+          </View>
         ) : Platform.OS === 'web' ? (
           // El vidrio se sale por los lados: Chrome dibuja mal los bordes del desenfoque.
           <View pointerEvents="none" style={[styles.vidrioWeb, { backgroundColor: t.bar }]} />
@@ -101,9 +104,9 @@ export default function AppTabs() {
             onPress={toggleSidebar}
             accessibilityLabel={tr(contraido ? 'escritorio.expandirMenu' : 'escritorio.contraerMenu')}
             {...{ title: tr(contraido ? 'escritorio.expandirMenu' : 'escritorio.contraerMenu') }}
-            style={({ hovered }: { hovered?: boolean }) => [styles.alternar, contraido && styles.palabraContraida, hovered && { backgroundColor: t.backgroundElement }]}>
-            <IconoBora nombre="menuLateral" tamano={20} color={t.textSecondary} grosor={1.8} />
-            {contraido ? null : <Texto v="detalle" secundario style={{ fontWeight: '600' }}>{tr('escritorio.contraerMenu')}</Texto>}
+            style={({ hovered }: { hovered?: boolean }) => [styles.alternar, hovered && { backgroundColor: t.backgroundElement }]}>
+            <View style={styles.fijo}><IconoBora nombre="menuLateral" tamano={20} color={t.textSecondary} grosor={1.8} /></View>
+            <Texto v="detalle" secundario numberOfLines={1} style={[{ fontWeight: '600' }, styles.desvanecer, contraido && styles.oculto]}>{tr('escritorio.contraerMenu')}</Texto>
           </Pressable>
         ) : null}
       </TabList>
@@ -127,14 +130,18 @@ const styles = StyleSheet.create({
   // Escritorio: menú a la izquierda, palabras grandes en columna; la barra morada pasa al costado.
   lateral: {
     position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDEBAR_WIDTH, flexDirection: 'column',
-    borderRightWidth: StyleSheet.hairlineWidth, paddingTop: 28, paddingHorizontal: 14, gap: 2, justifyContent: 'flex-start',
+    borderRightWidth: StyleSheet.hairlineWidth, paddingTop: 28, paddingHorizontal: 14, gap: 2, justifyContent: 'flex-start', overflow: 'hidden',
   },
-  logo: { paddingHorizontal: 14, paddingBottom: 28, height: 62 },
-  logoContraido: { paddingHorizontal: 0, alignItems: 'center', paddingTop: 8 },
-  palabraContraida: { justifyContent: 'center', paddingLeft: 0 },
-  alternar: { marginTop: 'auto', marginBottom: 18, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: 14, borderRadius: 6 },
-  transicion: { transitionProperty: 'width, margin-left', transitionDuration: '180ms', transitionTimingFunction: 'ease-out' } as object,
-  botonLateral: { borderRadius: 6 },
+  // Los íconos quedan quietos al contraer: con 14 + 14 de margen, su centro cae en el centro de la franja de 80.
+  logo: { paddingLeft: 14, height: 62 },
+  logoEscala: { alignSelf: 'flex-start', transformOrigin: 'left top', ...transition('transform') } as object,
+  logoChico: { transform: [{ translateX: -12 }, { translateY: 8 }, { scale: 0.55 }] },
+  alternar: { marginTop: 'auto', marginBottom: 18, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 16, borderRadius: 6, ...transition('background-color', FADE_MS) } as object,
+  mover: transition('width, margin-left'),
+  desvanecer: { flexShrink: 0, ...transition('opacity', FADE_MS) } as object,
+  oculto: { opacity: 0 },
+  fijo: { flexShrink: 0 },
+  botonLateral: { borderRadius: 6, ...transition('background-color', FADE_MS) } as object,
   palabraLateral: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingLeft: 14 },
   marcaLateral: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   textoLateral: { fontFamily: FuenteTitulo.negrita, fontSize: 23, lineHeight: 28, letterSpacing: 0.1 },

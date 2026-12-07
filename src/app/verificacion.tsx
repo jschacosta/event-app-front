@@ -6,10 +6,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { BotonPrincipal, BotonTexto, Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
@@ -92,7 +93,7 @@ export default function VerificacionScreen() {
   if (!usuario) {
     return (
       <View style={[styles.pantalla, styles.centro, { backgroundColor: t.background }]}>
-        <ActivityIndicator />
+        <Cargando />
       </View>
     );
   }

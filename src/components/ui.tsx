@@ -4,11 +4,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Children, Fragment, isValidElement, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Platform, Pressable, StyleSheet, Switch, Text, View, type StyleProp, type TextStyle, type ViewStyle,
+  Platform, Pressable, StyleSheet, Switch, Text, View, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
 
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Cargando } from '@/components/cargando';
 import { FuenteTitulo } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -199,7 +200,7 @@ export function BotonPrincipal({ texto, onPress, ocupado, deshabilitado, secunda
         { backgroundColor: secundario ? t.card : t.accent },
         (pressed || deshabilitado) && { opacity: deshabilitado ? 0.4 : 0.75 },
       ]}>
-      {ocupado ? <ActivityIndicator color={secundario ? t.text : t.onAccent} /> : (
+      {ocupado ? <Cargando chico color={secundario ? t.text : t.onAccent} /> : (
         <Texto v="cuerpoFuerte" style={{ color: secundario ? t.accentText : t.onAccent }}>{texto}</Texto>
       )}
     </Pressable>

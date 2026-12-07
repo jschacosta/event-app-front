@@ -4,9 +4,10 @@
 import { Image } from 'expo-image';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera } from '@/components/bandera';
 import { fuenteWeb, Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
@@ -101,7 +102,7 @@ function ContenidoMiembros({ eventoId, sala, titulo, evento, onCerrar, onPersona
       {error ? (
         <View style={styles.centro}><Texto secundario>{error}</Texto></View>
       ) : !datos ? (
-        <View style={styles.centro}><ActivityIndicator /></View>
+        <View style={styles.centro}><Cargando /></View>
       ) : (
         <FlatList
           data={filtradas}

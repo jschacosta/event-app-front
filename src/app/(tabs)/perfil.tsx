@@ -1,10 +1,11 @@
 // Perfil — monocromo, como las pantallas de Apple: el color lo ponen las fotos.
+import { Cargando } from '@/components/cargando';
 import { COLUMN_WIDTH } from '@/lib/desktop';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown, ZoomIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -491,7 +492,7 @@ export default function PerfilScreen() {
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + BottomTabInset + 28 }}>
-        {cargando ? <ActivityIndicator style={{ marginTop: insets.top + 64 }} /> : usuario ? <ConCuenta usuario={usuario} /> : <SinCuenta />}
+        {cargando ? <Cargando style={{ marginTop: insets.top + 64 }} /> : usuario ? <ConCuenta usuario={usuario} /> : <SinCuenta />}
       </Animated.ScrollView>
     </View>
   );

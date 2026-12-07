@@ -3,10 +3,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInRight, ZoomIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { AjustarFoto, type ImagenElegida } from '@/components/ajustar-foto';
 import { Bandera, Banderas } from '@/components/bandera';
 import { RuedaFecha } from '@/components/rueda-fecha';
@@ -67,7 +68,7 @@ export default function OnboardingScreen() {
     if (!cargando && !usuario) router.replace('/auth');
   }, [cargando, usuario]);
   if (cargando || !usuario) {
-    return <View style={{ flex: 1, backgroundColor: t.grouped, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator /></View>;
+    return <View style={{ flex: 1, backgroundColor: t.grouped, alignItems: 'center', justifyContent: 'center' }}><Cargando /></View>;
   }
   return <Asistente />;
 }
@@ -207,7 +208,7 @@ function Asistente() {
         <Encabezado titulo={tr('onboarding.foto.titulo')} texto={tr('onboarding.foto.texto')} />
         <View style={{ alignItems: 'center', gap: 16 }}>
           <Pressable onPress={elegirFotoPerfil} style={[s.fotoPerfil, { backgroundColor: t.card }]}>
-            {subiendo ? <ActivityIndicator /> : fotos[0] ? (
+            {subiendo ? <Cargando /> : fotos[0] ? (
               <Animated.View entering={ZoomIn.duration(200).easing(Easing.out(Easing.cubic))} style={StyleSheet.absoluteFill}>
                 <Image source={{ uri: fotos[0] }} style={StyleSheet.absoluteFill} contentFit="cover" />
               </Animated.View>
@@ -273,7 +274,7 @@ function Asistente() {
                   <Animated.View entering={ZoomIn.duration(200).easing(Easing.out(Easing.cubic))} style={StyleSheet.absoluteFill}>
                     <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" />
                   </Animated.View>
-                ) : subiendo && n === fotos.length - 1 ? <ActivityIndicator /> : <Icono nombre="plus" tamano={26} color={t.accentText} />}
+                ) : subiendo && n === fotos.length - 1 ? <Cargando /> : <Icono nombre="plus" tamano={26} color={t.accentText} />}
               </Pressable>
             );
           })}

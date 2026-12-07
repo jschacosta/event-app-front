@@ -3,10 +3,11 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera } from '@/components/bandera';
 import { BotonTexto, Icono, Texto, fuenteWeb } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
@@ -67,7 +68,7 @@ export function HojaAsistentes({ visible, eventoId, inicial = 'voy', onCerrar, o
             </Pressable>
           ))}
         </View>
-        {!lista && !error ? <ActivityIndicator style={{ marginTop: 40 }} /> : error ? (
+        {!lista && !error ? <Cargando style={{ marginTop: 40 }} /> : error ? (
           <Texto secundario style={styles.vacio}>{error}</Texto>
         ) : (
           <Animated.View key={estado} entering={FadeIn.duration(160)} style={{ flex: 1 }}>

@@ -4,10 +4,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Bandera } from '@/components/bandera';
 import { BotonTexto, Icono, Texto } from '@/components/ui';
 import { FuenteTitulo, MaxContentWidth } from '@/constants/theme';
@@ -98,7 +99,7 @@ export default function SelectorCiudad() {
         </View>
 
         {!conteos && !fallo ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <Cargando style={{ marginTop: 40 }} />
         ) : paises.map((pais) => {
           const ciudades = CIUDADES.filter((c) => c.pais === pais);
           const activas = ciudades.filter(conAgenda);

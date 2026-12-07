@@ -4,10 +4,11 @@
 import { useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Autoria, nuevoPuntaje, pedirSesion, textoEliminado, votarEn, Votos, type Eliminado, type HiloResumen } from '@/components/opiniones';
 import { fuenteWeb, Icono, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
@@ -198,7 +199,7 @@ export function RedactarHilo({ c }: { c: Conversacion }) {
           accessibilityRole="button"
           accessibilityLabel={tr('opiniones.publicar')}
           style={({ pressed }) => [styles.enviar, { backgroundColor: c.texto.trim() ? t.accent : t.backgroundElement }, pressed && { opacity: 0.7 }]}>
-          {c.enviando ? <ActivityIndicator color={t.onAccent} /> : <Icono nombre="arrow.up" tamano={17} color={c.texto.trim() ? t.onAccent : t.textSecondary} peso="bold" />}
+          {c.enviando ? <Cargando chico color={t.onAccent} /> : <Icono nombre="arrow.up" tamano={17} color={c.texto.trim() ? t.onAccent : t.textSecondary} peso="bold" />}
         </Pressable>
       </View>
       {c.error ? <Texto v="pie" style={{ color: t.danger }}>{c.error}</Texto> : null}

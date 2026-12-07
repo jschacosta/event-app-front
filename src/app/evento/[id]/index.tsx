@@ -2,10 +2,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { HojaAsistentes, type EstadoAsistencia } from '@/components/asistentes';
 import { Banderas } from '@/components/bandera';
 import { BotonPrincipal, Icono, Texto } from '@/components/ui';
@@ -178,7 +179,7 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
   if (!evento) {
     return (
       <View style={[styles.centro, { backgroundColor: t.background }]}>
-        {error ? <Texto secundario>{error}</Texto> : <ActivityIndicator />}
+        {error ? <Texto secundario>{error}</Texto> : <Cargando />}
       </View>
     );
   }
@@ -421,7 +422,7 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
             accessibilityLabel={tr(aqui.mio ? 'evento.quitarAqui' : 'evento.marcarAqui')}
             accessibilityState={{ selected: aqui.mio }}
             style={({ pressed }) => [styles.botonAqui, aqui.mio ? { backgroundColor: t.sun } : { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.7 }]}>
-            {aqui.ocupado ? <ActivityIndicator color={t.text} /> : (
+            {aqui.ocupado ? <Cargando chico color={t.text} /> : (
               <Icono nombre={aqui.mio ? 'checkmark.circle.fill' : 'location.fill'} tamano={20} color={aqui.mio ? t.onSun : t.text} />
             )}
           </Pressable>

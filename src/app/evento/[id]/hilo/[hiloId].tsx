@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { ComentariosHilo, RedactarHilo, useConversacion } from '@/components/conversacion-hilo';
 import { BotonVolver } from '@/components/desplazamiento';
 import { Autoria, textoEliminado, Votos } from '@/components/opiniones';
@@ -43,7 +44,7 @@ export default function HiloScreen() {
   if (!hilo) {
     return (
       <View style={[styles.centro, { backgroundColor: t.background }]}>
-        {c.error ? <Texto secundario>{c.error}</Texto> : <ActivityIndicator />}
+        {c.error ? <Texto secundario>{c.error}</Texto> : <Cargando />}
       </View>
     );
   }

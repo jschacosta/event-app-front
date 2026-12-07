@@ -4,10 +4,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/cargando';
 import { Banderas } from '@/components/bandera';
 import { IconoTopico } from '@/components/chat/topicos';
 import { BotonArriba, EncabezadoCompacto, useDesplazamiento } from '@/components/desplazamiento';
@@ -410,7 +411,7 @@ export default function CanalesScreen() {
         onEndReached={vistaActual === 'explorar' ? () => { if (eventos?.length && (desplazada.current || abiertos.length < 12)) pedirPronto(); } : undefined}
         onEndReachedThreshold={1.5}
         ListFooterComponent={vistaActual === 'explorar' && eventos?.length && !conPronto ? (
-          <View style={styles.cargandoMas}><ActivityIndicator color={t.textSecondary} /></View>
+          <View style={styles.cargandoMas}><Cargando chico /></View>
         ) : undefined}
         windowSize={7}
         removeClippedSubviews={Platform.OS === 'android'}
