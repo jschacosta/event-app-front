@@ -13,6 +13,8 @@ export type ResultadoGuia = {
   resumen: Tramo[];
   // Trozo del texto completo donde aparece lo buscado, si no se ve ya en el título o el resumen.
   trozo: { texto: string; tramos: Tramo[] } | null;
+  // Ninguna guía tenía todas las palabras y esta tiene solo algunas.
+  parcial: boolean;
 };
 
 const SIN_TILDES = /[̀-ͯ]/g;
@@ -140,12 +142,27 @@ export function crearBuscadorGuias(guias: GuiaResumen[], nombreTema: (tema: stri
       .sort((a, b) => a.score - b.score)
       .map(({ g }) => g);
 
+    // 3) Si ninguna tiene todas las palabras, las que tienen alguna: primero las que tienen más.
+    const parcial = !exactas.length && !aproximadas.length && palabras.length > 1;
+    const parciales = parcial
+      ? datos
+          .map((g) => {
+            const con = porPalabra.filter((m) => m.has(g.id));
+            return { g, n: con.length, score: con.reduce((s, m) => s + m.get(g.id)!.score, 0) };
+          })
+          .filter((x) => x.n > 0)
+          .sort((a, b) => b.n - a.n || a.score - b.score)
+          .map(({ g }) => g)
+      : [];
+
     // Lo que se resalta: en las exactas, solo lo literal; en las aproximadas, lo que encontró Fuse.
-    return [...exactas, ...aproximadas].map((g) => {
+    return [...exactas, ...aproximadas, ...parciales].map((g) => {
       const exacta = vistas.has(g.id);
       const matches = exacta ? [] : porPalabra.flatMap((m) => m.get(g.id)?.matches ?? []);
+      // En las parciales, las palabras cortas (sin Fuse) se marcan tal cual.
+      const cortas = palabras.filter((p, i) => p.length < 4 && porPalabra[i].has(g.id));
       const donde = (campo: 'titulo' | 'resumen' | 'texto', texto: string) =>
-        exacta ? literales(texto, palabras) : deFuse(matches, campo);
+        exacta ? literales(texto, palabras) : !matches.length && cortas.length ? literales(texto, cortas) : deFuse(matches, campo);
       const titulo = donde('titulo', g.titulo);
       const resumen = donde('resumen', g.resumen);
       let trozo: ResultadoGuia['trozo'] = null;
@@ -153,7 +170,7 @@ export function crearBuscadorGuias(guias: GuiaResumen[], nombreTema: (tema: stri
         const tramos = donde('texto', g.texto);
         if (tramos.length) trozo = recortar(g.texto, tramos);
       }
-      return { guia: g, titulo, resumen, trozo };
+      return { guia: g, titulo, resumen, trozo, parcial };
     });
   };
 }

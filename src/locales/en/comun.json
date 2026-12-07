@@ -1004,7 +1004,9 @@
     "resultados_one": "{{count}} guide for “{{consulta}}”",
     "resultados_other": "{{count}} guides for “{{consulta}}”",
     "sinResultados": "No guides about “{{consulta}}”",
-    "pruebaCon": "Try one of these topics:"
+    "pruebaCon": "Try one of these topics:",
+    "parciales_one": "No guide has all of “{{consulta}}”; this one has some:",
+    "parciales_other": "No guide has all of “{{consulta}}”; these {{count}} have some:"
   },
   "escritorio": {
     "contraerMenu": "Collapse menu",

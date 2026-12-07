@@ -178,7 +178,9 @@ export default function HilosScreen() {
             <View style={[styles.lista, { borderTopColor: t.separator }]}>
               {buscada ? (
                 <Texto v="pie" secundario style={styles.cuenta} accessibilityLiveRegion="polite">
-                  {tr('hilos.resultados', { count: lista.length, consulta: buscada })}
+                  {resultados?.[0]?.parcial
+                    ? tr('hilos.parciales', { count: lista.length, consulta: buscada })
+                    : tr('hilos.resultados', { count: lista.length, consulta: buscada })}
                 </Texto>
               ) : null}
               {lista.map((g) => (

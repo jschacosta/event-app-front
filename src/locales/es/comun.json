@@ -1004,7 +1004,9 @@
     "resultados_one": "{{count}} guía para «{{consulta}}»",
     "resultados_other": "{{count}} guías para «{{consulta}}»",
     "sinResultados": "No hay guías sobre «{{consulta}}»",
-    "pruebaCon": "Prueba con uno de estos temas:"
+    "pruebaCon": "Prueba con uno de estos temas:",
+    "parciales_one": "Ninguna guía tiene todo «{{consulta}}»; esta tiene parte:",
+    "parciales_other": "Ninguna guía tiene todo «{{consulta}}»; estas {{count}} tienen parte:"
   },
   "escritorio": {
     "contraerMenu": "Contraer menú",
