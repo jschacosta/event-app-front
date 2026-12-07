@@ -9,13 +9,15 @@ import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonAuth, BotonVolver, Enlace, MensajeError, TextoAuth } from '@/components/formulario';
-import { FOTOS_INTRO } from '@/components/intro/escenas';
 import { Logo } from '@/components/logo';
 import { fuenteWeb } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { esCancelacion } from '@/lib/login';
 import { appleDisponible, googleDisponible } from '@/lib/login';
 import { avisar as avisarConHoja } from '@/lib/avisos';
+
+// Foto del acceso: va dentro de la app para que se vea al instante, sin esperar la red.
+const FOTO_LOGIN = require('@/assets/images/login-confeti.webp');
 
 // Acceso rápido con un alias (solo contra un servidor de desarrollo): en Expo y en el APK de prueba.
 const ACCESO_PRUEBA = __DEV__ || process.env.EXPO_PUBLIC_ACCESO_PRUEBA === '1';
@@ -54,9 +56,9 @@ export default function MetodoScreen() {
     <View style={s.pantalla}>
       <StatusBar style="light" />
       <Animated.View style={[StyleSheet.absoluteFill, estiloFoto]}>
-        <Image source={{ uri: FOTOS_INTRO.samba }} style={StyleSheet.absoluteFill} contentFit="cover" transition={400} />
+        <Image source={FOTO_LOGIN} style={s.foto} contentFit="cover" contentPosition="top" transition={400} />
       </Animated.View>
-      <LinearGradient colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.92)', '#000']} locations={[0, 0.35, 0.62, 0.8]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(0,0,0,0.25)', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.88)', '#000']} locations={[0, 0.4, 0.68, 0.84]} style={StyleSheet.absoluteFill} />
 
       <View style={[s.contenido, { paddingTop: insets.top + 70, paddingBottom: insets.bottom + 20 }]}>
         <Animated.View entering={FadeIn.duration(700)} style={{ gap: 6 }}>
@@ -102,6 +104,8 @@ export default function MetodoScreen() {
 
 const s = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
+  // La foto sube un poco para que las caras queden a media pantalla, sobre los botones.
+  foto: { position: 'absolute', left: 0, right: 0, top: '-28%', bottom: 0 },
   contenido: { flex: 1, paddingHorizontal: 24, width: '100%', maxWidth: 480, alignSelf: 'center' },
   lema: { fontSize: 22, lineHeight: 28, fontWeight: '600', letterSpacing: -0.4, color: 'rgba(255,255,255,0.88)', maxWidth: 280 },
   terminos: { fontSize: 12, lineHeight: 16, color: 'rgba(255,255,255,0.45)', textAlign: 'center', paddingHorizontal: 12 },
