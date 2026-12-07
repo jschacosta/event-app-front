@@ -17,7 +17,15 @@ import { encuadre, useEstilo } from './mapa-estilo';
 export type MapaEventosRef = {
   irA: (p: Posicion, zoom?: number) => void;
   encuadrar: () => void;
+  // Solo en la web (escritorio): acercar o alejar y la zona que se ve.
+  acercar?: (delta: number) => void;
+  zona?: () => Zona | null;
 };
+
+export type Zona = { norte: number; sur: number; este: number; oeste: number };
+
+// Lo que muestra el resumen al pasar el mouse por un pin (web).
+export type ResumenPin = { arriba: string; titulo: string; abajo: string };
 
 type Props = {
   eventos: Evento[];
@@ -27,6 +35,11 @@ type Props = {
   // Espacio que tapan los controles de arriba y la tarjeta de abajo (para encuadrar sin esconder pines).
   margen: { top: number; bottom: number };
   onElegir: (ids: string[]) => void;
+  // Solo en la web (escritorio): pin señalado desde la lista o con el mouse, y el mapa movido a mano.
+  resaltado?: string | null;
+  onResaltar?: (id: string | null) => void;
+  onMover?: () => void;
+  resumen?: (id: string) => ResumenPin | null;
 };
 
 export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEventos({ eventos, ahora, elegidos, posicion, margen, onElegir }, ref) {

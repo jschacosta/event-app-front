@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoEvento } from '@/components/foto-evento';
 import { IconoBora } from '@/components/iconos-bora';
+import { MapaEscritorio } from '@/components/map-desktop';
 import { MapaEventos, type MapaEventosRef } from '@/components/mapa-eventos';
 import { Icono, Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
@@ -18,6 +19,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { Evento } from '@/lib/api';
 import { agendaDelTelefono, agendaReciente, asegurarBarrio, asegurarDia, asegurarGenero, cargarInicio, useAgenda } from '@/lib/agenda';
 import { useCiudad } from '@/lib/ciudades';
+import { useLayoutMode } from '@/lib/desktop';
 import { claveDia, claveHoy, claveManana, diaCorto, fechaDeClave, hora, sumarDias } from '@/lib/fechas';
 import { colorEtiquetaGenero, nombreGenero } from '@/lib/generos';
 import { precargarEvento } from '@/lib/precarga';
@@ -106,6 +108,7 @@ export default function MapaScreen() {
   const [rangoElegido, setRango] = useState<Rango | null>(params.dia === claveHoy() ? 'hoy' : params.dia === claveManana() ? 'manana' : diaPuntual);
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [buscando, setBuscando] = useState(false);
+  const escritorio = useLayoutMode() === 'desktop';
 
   // Si se entra directo al mapa (un link en la web), la agenda todavía no está: se baja aquí.
   useEffect(() => {
@@ -162,6 +165,52 @@ export default function MapaScreen() {
     if (p) mapa.current?.irA(p);
   };
 
+  // Fechas y filtros que venían de la Agenda (arriba en el teléfono, en la columna de la lista en el computador).
+  const filtros = (
+    <>
+      <Chip texto={tr('fechas.hoy')} elegido={rango === 'hoy'} onPress={() => cambiarRango('hoy')} />
+      <Chip texto={tr('fechas.manana')} elegido={rango === 'manana'} onPress={() => cambiarRango('manana')} />
+      <Chip texto={tr('mapa.semana')} elegido={rango === 'semana'} onPress={() => cambiarRango('semana')} />
+      {diaPuntual ? <Chip texto={`${fechaDeClave(diaPuntual).semana} ${fechaDeClave(diaPuntual).numero}`} elegido={rango === diaPuntual} onPress={() => cambiarRango(diaPuntual)} /> : null}
+      {genero ? (
+        <Pressable
+          onPress={() => { setElegidos([]); setGenero(null); }}
+          accessibilityRole="button"
+          accessibilityLabel={tr('mapa.quitarCategoria', { genero: nombreGenero(genero) })}
+          style={({ pressed }) => [styles.chip, styles.chipGenero, { backgroundColor: colorEtiquetaGenero(genero) }, pressed && { opacity: 0.8 }]}>
+          <Texto v="detalle" style={{ fontWeight: '700', color: '#FFFFFF' }}>{nombreGenero(genero)}</Texto>
+          <IconoBora nombre="cerrar" tamano={13} color="#FFFFFF" grosor={2.4} />
+        </Pressable>
+      ) : null}
+      {barrio ? (
+        <View style={[styles.chip, styles.chipGenero, { backgroundColor: t.card }]}>
+          <IconoBora nombre="pin" tamano={14} color={t.text} />
+          <Texto v="detalle" style={{ fontWeight: '700' }}>{barrio}</Texto>
+        </View>
+      ) : null}
+    </>
+  );
+
+  if (escritorio) {
+    return (
+      <MapaEscritorio
+        mapa={mapa}
+        eventos={visibles}
+        ahora={ahora}
+        posicion={posicion}
+        cargando={!agenda.eventos}
+        ciudad={ciudad.nombre}
+        firma={`${rango}|${genero ?? ''}|${barrio ?? ''}`}
+        filtros={filtros}
+        vacio={agenda.eventos && visibles.length === 0
+          ? { texto: enRango.length ? tr('mapa.sinUbicacion', { count: enRango.length }) : tr('mapa.vacio'), verSemana: rango !== 'semana' ? () => cambiarRango('semana') : undefined }
+          : null}
+        buscando={buscando}
+        onDondeEstoy={dondeEstoy}
+      />
+    );
+  }
+
   const anchoTarjeta = Math.min(width - 32, 460);
   const altoTarjeta = 108;
   const abajo = Math.max(insets.bottom, 12) + 12;
@@ -198,26 +247,7 @@ export default function MapaScreen() {
           </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0 }}>
-          <Chip texto={tr('fechas.hoy')} elegido={rango === 'hoy'} onPress={() => cambiarRango('hoy')} />
-          <Chip texto={tr('fechas.manana')} elegido={rango === 'manana'} onPress={() => cambiarRango('manana')} />
-          <Chip texto={tr('mapa.semana')} elegido={rango === 'semana'} onPress={() => cambiarRango('semana')} />
-          {diaPuntual ? <Chip texto={`${fechaDeClave(diaPuntual).semana} ${fechaDeClave(diaPuntual).numero}`} elegido={rango === diaPuntual} onPress={() => cambiarRango(diaPuntual)} /> : null}
-          {genero ? (
-            <Pressable
-              onPress={() => { setElegidos([]); setGenero(null); }}
-              accessibilityRole="button"
-              accessibilityLabel={tr('mapa.quitarCategoria', { genero: nombreGenero(genero) })}
-              style={({ pressed }) => [styles.chip, styles.chipGenero, { backgroundColor: colorEtiquetaGenero(genero) }, pressed && { opacity: 0.8 }]}>
-              <Texto v="detalle" style={{ fontWeight: '700', color: '#FFFFFF' }}>{nombreGenero(genero)}</Texto>
-              <IconoBora nombre="cerrar" tamano={13} color="#FFFFFF" grosor={2.4} />
-            </Pressable>
-          ) : null}
-          {barrio ? (
-            <View style={[styles.chip, styles.chipGenero, { backgroundColor: t.card }]}>
-              <IconoBora nombre="pin" tamano={14} color={t.text} />
-              <Texto v="detalle" style={{ fontWeight: '700' }}>{barrio}</Texto>
-            </View>
-          ) : null}
+          {filtros}
         </ScrollView>
       </View>
 

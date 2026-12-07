@@ -950,7 +950,14 @@
     "sinUbicacion_other": "The {{count}} events on these dates don't have an exact address.",
     "vacio": "No events on these dates.",
     "verSemana": "See the next 7 days",
-    "dondeEstoy": "Show where I am"
+    "dondeEstoy": "Show where I am",
+    "buscarZona": "Search this area",
+    "enZona_one": "{{count}} event in this area",
+    "enZona_other": "{{count}} events in this area",
+    "todaCiudad": "Whole city",
+    "zonaVacia": "No events in this part of the map.",
+    "acercar": "Zoom in",
+    "alejar": "Zoom out"
   },
   "cerca": {
     "boton": "Near me",

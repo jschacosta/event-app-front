@@ -950,7 +950,14 @@
     "sinUbicacion_other": "Os {{count}} eventos dessas datas não têm o endereço exato.",
     "vacio": "Não há eventos nessas datas.",
     "verSemana": "Ver os próximos 7 dias",
-    "dondeEstoy": "Mostrar onde estou"
+    "dondeEstoy": "Mostrar onde estou",
+    "buscarZona": "Buscar nesta área",
+    "enZona_one": "{{count}} evento nesta área",
+    "enZona_other": "{{count}} eventos nesta área",
+    "todaCiudad": "Cidade toda",
+    "zonaVacia": "Não há eventos nesta área do mapa.",
+    "acercar": "Aproximar",
+    "alejar": "Afastar"
   },
   "cerca": {
     "boton": "Perto de mim",

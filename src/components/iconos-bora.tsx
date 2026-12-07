@@ -3,7 +3,7 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 export type NombreIconoBora =
-  | 'entrada' | 'canal' | 'grupo' | 'buscar' | 'ajustes' | 'flecha' | 'encuesta' | 'chispa' | 'pin' | 'globo' | 'cerrar' | 'copa' | 'musica' | 'sinSenal' | 'descargar' | 'campana' | 'ruta' | 'mapa' | 'cerca' | 'calendario' | 'lista' | 'persona' | 'sol' | 'menuLateral';
+  | 'entrada' | 'canal' | 'grupo' | 'buscar' | 'ajustes' | 'flecha' | 'encuesta' | 'chispa' | 'pin' | 'globo' | 'cerrar' | 'copa' | 'musica' | 'sinSenal' | 'descargar' | 'campana' | 'ruta' | 'mapa' | 'cerca' | 'calendario' | 'lista' | 'persona' | 'sol' | 'menuLateral' | 'mas' | 'menos';
 
 // Cada ícono: trazos dentro de un cuadro de 24×24.
 const TRAZOS: Record<NombreIconoBora, (c: string) => React.ReactNode> = {
@@ -76,6 +76,9 @@ const TRAZOS: Record<NombreIconoBora, (c: string) => React.ReactNode> = {
     </>
   ),
   cerrar: (c) => <Path d="m6.5 6.5 11 11m0-11-11 11" stroke={c} />,
+  // Acercar y alejar el mapa
+  mas: (c) => <Path d="M12 5.5v13M5.5 12h13" stroke={c} />,
+  menos: (c) => <Path d="M5.5 12h13" stroke={c} />,
   // Copa de cóctel con su rodaja: la previa
   copa: (c) => (
     <>
