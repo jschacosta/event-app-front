@@ -1002,7 +1002,8 @@
     "paraEstaNoche": "Guias para esta noite"
   },
   "escritorio": {
-    "elige": "Escolha um evento",
-    "eligeAyuda": "A ficha abre aqui, com horário, local, ingressos e como chegar."
+    "contraerMenu": "Recolher menu",
+    "expandirMenu": "Expandir menu",
+    "cerrarFicha": "Fechar ficha"
   }
 }

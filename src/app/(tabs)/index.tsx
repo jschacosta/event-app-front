@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View, type FlatList } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, SlideInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banderas } from '@/components/bandera';
@@ -29,10 +29,10 @@ import { useCiudad } from '@/lib/ciudades';
 import { claveDia, claveHoy, diaCorto, diasDesdeHoy, diasHastaClave, encabezadoDia, fechaDeClave, hora, precioTexto } from '@/lib/fechas';
 import { colorEtiquetaGenero, GENEROS, nombreGenero } from '@/lib/generos';
 import { precargarEvento } from '@/lib/precarga';
-import { FotoEvento } from '@/components/foto-evento';
+import { FotoEvento, precargarFoto } from '@/components/foto-evento';
 import { distancia, pedirPosicion, textoDistancia, usePosicion, type Posicion } from '@/lib/ubicacion';
 import { CHAT_ACTIVO } from '@/lib/funciones';
-import { COLUMN_WIDTH, openEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
+import { COLUMN_WIDTH, PANEL_WIDTH, openEvent, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
 import { EventDetail } from '@/app/evento/[id]/index';
 
 // Agenda de Bora, armada como un line-up: el número del día va grande en su propia columna,
@@ -52,7 +52,7 @@ const TarjetaAhora = memo(function TarjetaAhora({ evento }: { evento: Evento }) 
   const { t: tr } = useTranslation();
   const a = evento.asistencia;
   return (
-    <Pressable onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed }) => [styles.ahora, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.8 }]}>
+    <Pressable onHoverIn={() => precargarFoto(evento.imagen)} onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed }) => [styles.ahora, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.8 }]}>
       <View style={[styles.fotoAhora, { backgroundColor: t.backgroundSelected }]}>
         {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
       </View>
@@ -81,6 +81,7 @@ const FilaLineup = memo(function FilaLineup({ evento, repeticiones, conDia, metr
   const elegido = useSelectedEvent() === evento.id;
   return (
     <Pressable
+      onHoverIn={() => precargarFoto(evento.imagen)}
       onPressIn={() => precargarEvento(evento)}
       onPress={() => abrir(evento)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
@@ -185,41 +186,33 @@ const Dia = memo(function Dia({ seccion, onVerTodos, posicion }: { seccion: Secc
   );
 });
 
-// En el computador: la agenda a la izquierda y la ficha del evento elegido a la derecha.
+// En el computador: la agenda usa todo el ancho; al elegir un evento, su ficha entra por la derecha
+// y la lista se corre. Se cierra con la X de la ficha o con Esc.
 export default function AgendaScreen() {
+  const t = useTheme();
   const modo = useLayoutMode();
   const escritorio = modo === 'desktop';
+  const id = useSelectedEvent();
   useFocusEffect(useCallback(() => {
     setAgendaPanel(escritorio);
     return () => setAgendaPanel(false);
   }, [escritorio]));
+  useEffect(() => {
+    if (!escritorio || !id) return;
+    const alTeclear = (e: KeyboardEvent) => { if (e.key === 'Escape') selectEvent(null); };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [escritorio, id]);
   if (modo === 'tablet') return <View style={styles.columnaTablet}><Agenda /></View>;
   if (!escritorio) return <Agenda />;
   return (
     <View style={styles.escritorio}>
       <View style={styles.columnaLista}><Agenda /></View>
-      <PanelEvento />
-    </View>
-  );
-}
-
-function PanelEvento() {
-  const t = useTheme();
-  const { t: tr } = useTranslation();
-  const id = useSelectedEvent();
-  return (
-    <View style={[styles.panel, { borderLeftColor: t.separator }]}>
       {id ? (
-        <View key={id} style={styles.panelFicha}>
+        <Animated.View key={id} entering={SlideInRight.duration(220)} style={[styles.panel, { borderLeftColor: t.separator }]}>
           <EventDetail id={id} panel />
-        </View>
-      ) : (
-        <View style={styles.panelVacio}>
-          <IconoBora nombre="entrada" tamano={34} color={t.textSecondary} grosor={1.6} />
-          <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('escritorio.elige')}</Texto>
-          <Texto v="detalle" secundario style={{ textAlign: 'center', maxWidth: 300 }}>{tr('escritorio.eligeAyuda')}</Texto>
-        </View>
-      )}
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -553,11 +546,9 @@ function Agenda() {
 
 const styles = StyleSheet.create({
   escritorio: { flex: 1, flexDirection: 'row' },
+  columnaLista: { flex: 1, minWidth: 0, maxWidth: 900, marginHorizontal: 'auto' } as object,
   columnaTablet: { flex: 1, width: '100%', maxWidth: COLUMN_WIDTH, alignSelf: 'center' },
-  columnaLista: { width: 460, flexShrink: 0 },
-  panel: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth },
-  panelFicha: { flex: 1, width: '100%', maxWidth: 860 },
-  panelVacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32 },
+  panel: { width: PANEL_WIDTH, flexShrink: 0, borderLeftWidth: StyleSheet.hairlineWidth },
   pantalla: { flex: 1, alignItems: 'center' },
   scroll: { width: '100%' },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },

@@ -1002,7 +1002,8 @@
     "paraEstaNoche": "Guides pour ce soir"
   },
   "escritorio": {
-    "elige": "Choisissez un événement",
-    "eligeAyuda": "Sa fiche s'ouvre ici : l'heure, le lieu, les billets et comment y aller."
+    "contraerMenu": "Réduire le menu",
+    "expandirMenu": "Développer le menu",
+    "cerrarFicha": "Fermer la fiche"
   }
 }

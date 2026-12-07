@@ -51,7 +51,7 @@ const OPCIONES: { id: Estado; icono: 'checkmark' | 'questionmark' | 'wineglass' 
 ];
 type Pestana = 'hilos' | 'info';
 
-function BotonFoto({ icono, etiqueta, onPress }: { icono: 'chevron.left' | 'square.and.arrow.up'; etiqueta: string; onPress: () => void }) {
+function BotonFoto({ icono, etiqueta, onPress }: { icono: 'chevron.left' | 'square.and.arrow.up' | 'xmark'; etiqueta: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityLabel={etiqueta} hitSlop={8} style={({ pressed }) => [styles.botonFoto, pressed && { opacity: 0.7 }]}>
       <Icono nombre={icono} tamano={17} color="#FFFFFF" peso="semibold" />
@@ -394,8 +394,8 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
         </View>
       </ScrollView>
 
-      <View style={[styles.arriba, { top: insets.top + 8 }, panel && { justifyContent: 'flex-end' }]}>
-        {panel ? null : <BotonFoto icono="chevron.left" etiqueta={tr('comun.volver')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
+      <View style={[styles.arriba, { top: insets.top + 8 }]}>
+        {panel ? <BotonFoto icono="xmark" etiqueta={tr('escritorio.cerrarFicha')} onPress={() => selectEvent(null)} /> : <BotonFoto icono="chevron.left" etiqueta={tr('comun.volver')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
         <BotonFoto icono="square.and.arrow.up" etiqueta={tr('comun.compartir')} onPress={() => compartirEvento(evento.id, `${evento.titulo} · ${cuando} ${hora(evento.inicio)} · ${lugar}`)} />
       </View>
 

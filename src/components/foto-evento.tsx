@@ -4,6 +4,7 @@
 // pública del afiche. Si ese servicio falla, se carga la foto original: nunca se queda sin imagen.
 import { Image, type ImageProps } from 'expo-image';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 type Tamano = 'mini' | 'medio' | 'grande';
 
@@ -22,16 +23,36 @@ export function urlFoto(url: string, tamano: Tamano) {
 export function FotoEvento({ url, tamano = 'mini', ...props }: { url: string; tamano?: Tamano } & Omit<ImageProps, 'source' | 'placeholder'>) {
   const [fallida, setFallida] = useState<string | null>(null);
   const original = fallida === url;
-  return (
+  const foto = (
     <Image
       contentFit="cover"
       cachePolicy="memory-disk"
       {...props}
       source={{ uri: original ? url : urlFoto(url, tamano) }}
-      // Los tamaños grandes muestran primero la miniatura que ya está en memoria (la de la lista).
-      placeholder={tamano !== 'mini' && !original ? { uri: urlFoto(url, 'mini') } : undefined}
-      placeholderContentFit="cover"
       onError={() => setFallida(url)}
     />
   );
+  if (tamano === 'mini' || original) return foto;
+  // Los tamaños grandes muestran debajo la miniatura que ya está en memoria (la de la lista), difuminada:
+  // estirada a todo el ancho se vería pixelada mientras llega la foto grande.
+  return (
+    <>
+      <Image
+        source={{ uri: urlFoto(url, 'mini') }}
+        cachePolicy="memory-disk"
+        contentFit="cover"
+        blurRadius={18}
+        style={[props.style, styles.fondo]}
+      />
+      {foto}
+    </>
+  );
 }
+
+// Lleva a la caché la foto grande antes del clic (al pasar el mouse por una fila en el computador).
+export function precargarFoto(url?: string | null) {
+  if (url) Image.prefetch(urlFoto(url, 'grande'), 'memory-disk').catch(() => {});
+}
+
+// Un poco más grande, para que el borde del difuminado no se note.
+const styles = StyleSheet.create({ fondo: { transform: [{ scale: 1.08 }] } });

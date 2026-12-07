@@ -1002,7 +1002,8 @@
     "paraEstaNoche": "Guides for tonight"
   },
   "escritorio": {
-    "elige": "Pick an event",
-    "eligeAyuda": "Its details open here: time, place, tickets and how to get there."
+    "contraerMenu": "Collapse menu",
+    "expandirMenu": "Expand menu",
+    "cerrarFicha": "Close details"
   }
 }

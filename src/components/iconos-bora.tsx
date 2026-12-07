@@ -3,7 +3,7 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 export type NombreIconoBora =
-  | 'entrada' | 'canal' | 'grupo' | 'buscar' | 'ajustes' | 'flecha' | 'encuesta' | 'chispa' | 'pin' | 'globo' | 'cerrar' | 'copa' | 'musica' | 'sinSenal' | 'descargar' | 'campana' | 'ruta' | 'mapa' | 'cerca' | 'calendario' | 'lista';
+  | 'entrada' | 'canal' | 'grupo' | 'buscar' | 'ajustes' | 'flecha' | 'encuesta' | 'chispa' | 'pin' | 'globo' | 'cerrar' | 'copa' | 'musica' | 'sinSenal' | 'descargar' | 'campana' | 'ruta' | 'mapa' | 'cerca' | 'calendario' | 'lista' | 'persona' | 'sol' | 'menuLateral';
 
 // Cada ícono: trazos dentro de un cuadro de 24×24.
 const TRAZOS: Record<NombreIconoBora, (c: string) => React.ReactNode> = {
@@ -148,6 +148,27 @@ const TRAZOS: Record<NombreIconoBora, (c: string) => React.ReactNode> = {
       <Path d="M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z" stroke={c} />
       <Path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" stroke={c} />
       <Path d="M12 12.8v4.4M9.8 15h4.4" stroke={c} />
+    </>
+  ),
+  // Cabeza y hombros: el perfil
+  persona: (c) => (
+    <>
+      <Circle cx="12" cy="8.5" r="3.5" stroke={c} />
+      <Path d="M5 20a7 7 0 0 1 14 0" stroke={c} />
+    </>
+  ),
+  // Sol con sus rayos: experiencias de día (el día después de la fiesta)
+  sol: (c) => (
+    <>
+      <Circle cx="12" cy="12" r="4" stroke={c} />
+      <Path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke={c} />
+    </>
+  ),
+  // Ventana con su columna a la izquierda: contraer o expandir el menú
+  menuLateral: (c) => (
+    <>
+      <Rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke={c} />
+      <Path d="M9.5 4.5v15" stroke={c} />
     </>
   ),
   // Renglones con su viñeta: volver a la lista

@@ -7,6 +7,10 @@ import { Platform, useWindowDimensions } from 'react-native';
 export const DESKTOP_MIN = 1024;
 export const TABLET_MIN = 700;
 export const SIDEBAR_WIDTH = 232;
+export const SIDEBAR_COLLAPSED = 76;
+export const PANEL_WIDTH = 560;
+// Con una ficha abierta y menos de este ancho, el menú se contrae solo para dejar espacio a la lista.
+const AUTO_COLLAPSE_BELOW = 1500;
 export const COLUMN_WIDTH = 720;
 
 export function useLayoutMode(): 'phone' | 'tablet' | 'desktop' {
@@ -29,6 +33,25 @@ export function useSelectedEvent() {
 export function selectEvent(id: string | null) {
   if (selected === id) return;
   selected = id;
+  if (id && typeof window !== 'undefined' && window.innerWidth < AUTO_COLLAPSE_BELOW) tempCollapsed = true;
+  if (!id) tempCollapsed = null;
+  emit();
+}
+
+// Menú lateral contraído o expandido. La elección de la persona se guarda en el navegador;
+// al abrir una ficha en pantallas no tan anchas se contrae solo y vuelve como estaba al cerrarla.
+const SIDEBAR_KEY = 'bora.sidebarCollapsed';
+let prefCollapsed = Platform.OS === 'web' && typeof localStorage !== 'undefined' && localStorage.getItem(SIDEBAR_KEY) === '1';
+let tempCollapsed: boolean | null = null;
+
+export function useSidebarCollapsed() {
+  return useSyncExternalStore(subscribe, () => tempCollapsed ?? prefCollapsed, () => false);
+}
+
+export function toggleSidebar() {
+  prefCollapsed = !(tempCollapsed ?? prefCollapsed);
+  tempCollapsed = null;
+  try { localStorage.setItem(SIDEBAR_KEY, prefCollapsed ? '1' : '0'); } catch { /* sin almacenamiento: solo esta visita */ }
   emit();
 }
 
