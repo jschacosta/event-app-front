@@ -1,12 +1,15 @@
-// Perfil — monocromo, como las pantallas de Apple: el color lo ponen las fotos.
+// Perfil como un pase: la foto es el afiche, debajo la estadía en Rio, las cifras, los planes y los viajes.
+// En el computador, dos columnas: el pase fijo a la izquierda y las pestañas Perfil | Ajustes a la derecha.
 import { Cargando } from '@/components/cargando';
-import { COLUMN_WIDTH } from '@/lib/desktop';
+import { COLUMN_WIDTH, useLayoutMode } from '@/lib/desktop';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeInDown, ZoomIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bandera, Banderas } from '@/components/bandera';
@@ -16,7 +19,7 @@ import { Logo } from '@/components/logo';
 import { MisPlanes } from '@/components/mis-planes';
 import { GrupoCuenta, GrupoLegal, GrupoNotificaciones, GrupoPrivacidad } from '@/components/ajustes';
 import { Grupo, Icono, Texto } from '@/components/ui';
-import { BottomTabInset } from '@/constants/theme';
+import { BottomTabInset, FuenteTitulo } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import type { Usuario } from '@/lib/api';
@@ -26,13 +29,15 @@ import { nombreInteres } from '@/lib/intereses';
 import { nombrePais } from '@/lib/paises';
 import { useCiudad } from '@/lib/ciudades';
 import { CHAT_ACTIVO } from '@/lib/funciones';
-import { diaCorto, hora } from '@/lib/fechas';
+import { diaCorto, fechaSinAnio, hora } from '@/lib/fechas';
+import { usePlanes } from '@/lib/planes';
 import { otaActual, versionApp } from '@/lib/version';
 
 const entrada = (i: number) => FadeInDown.duration(420).delay(60 * i).easing(Easing.out(Easing.cubic));
 
 // Botón que se hunde un poco al tocarlo, como en iOS.
-function Tocable({ onPress, children, style, etiqueta }: { onPress: () => void; children: ReactNode; style?: object; etiqueta?: string }) {
+// `ancho`: el botón ocupa su parte de la fila (flex: 1), como Editar perfil o las fotos de viaje.
+function Tocable({ onPress, children, style, etiqueta, ancho }: { onPress: () => void; children: ReactNode; style?: object; etiqueta?: string; ancho?: boolean }) {
   const escala = useSharedValue(1);
   const animado = useAnimatedStyle(() => ({ transform: [{ scale: escala.value }] }));
   return (
@@ -40,6 +45,7 @@ function Tocable({ onPress, children, style, etiqueta }: { onPress: () => void; 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
+      style={ancho ? { flex: 1 } : undefined}
       onPressIn={() => { escala.set(withTiming(0.96, { duration: 220, easing: Easing.out(Easing.cubic) })); }}
       onPressOut={() => { escala.set(withTiming(1, { duration: 220, easing: Easing.out(Easing.cubic) })); }}>
       <Animated.View style={[style, animado]}>{children}</Animated.View>
@@ -186,11 +192,10 @@ const PUNTOS_SIN_CUENTA = [
   { icono: 'grupo', clave: 'p3' },
 ] as const;
 
-function SinCuenta() {
+// En el computador el logo ya está en el menú lateral: `logo` en false lo omite.
+function Invitacion({ titulo = 46, logo = true }: { titulo?: number; logo?: boolean }) {
   const { t } = useTranslation('auth');
-  const { t: tc } = useTranslation();
   const tema = useTheme();
-  const insets = useSafeAreaInsets();
   const ciudad = useCiudad();
   const { destacados, total, ahora } = useEstaNoche(ciudad.id, 3);
   const colores: ColoresLineup = {
@@ -198,12 +203,12 @@ function SinCuenta() {
     separador: tema.separator, miniatura: tema.backgroundSelected,
   };
   return (
-    <View style={{ gap: 30, paddingTop: insets.top + 14, paddingHorizontal: 20 }}>
+    <>
       <Animated.View entering={entrada(0)} style={{ gap: 18 }}>
-        <Logo alto={30} />
+        {logo ? <Logo alto={30} /> : null}
         <View>
           <Texto v="seccion" acento>{t('bienvenida.estaNoche')}</Texto>
-          <Texto v="tituloGrande" numberOfLines={2} style={{ fontSize: 46, lineHeight: 46, paddingTop: 2 }}>{ciudad.nombre}</Texto>
+          <Texto v="tituloGrande" numberOfLines={2} style={{ fontSize: titulo, lineHeight: titulo, paddingTop: 2 }}>{ciudad.nombre}</Texto>
         </View>
       </Animated.View>
 
@@ -242,7 +247,17 @@ function SinCuenta() {
           )}
         </Pressable>
       </View>
+    </>
+  );
+}
 
+function SinCuenta() {
+  const { t: tc } = useTranslation();
+  const tema = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ gap: 30, paddingTop: insets.top + 14, paddingHorizontal: 20 }}>
+      <Invitacion />
       <View style={[styles.separadorAjustes, { backgroundColor: tema.separator }]} />
       <View style={styles.cabezaAjustes}>
         <IconoBora nombre="ajustes" tamano={18} color={tema.textSecondary} />
@@ -251,6 +266,24 @@ function SinCuenta() {
       <Animated.View entering={entrada(5)} style={{ marginTop: -18 }}><SelectorApariencia /></Animated.View>
       <Animated.View entering={entrada(6)}><SelectorIdioma /></Animated.View>
       <PieApp />
+    </View>
+  );
+}
+
+// Computador sin cuenta: la invitación a la izquierda y los ajustes que no piden cuenta a la derecha.
+function SinCuentaEscritorio() {
+  const { t: tc } = useTranslation();
+  return (
+    <View style={styles.sinCuentaEscritorio}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 30, paddingTop: 40, paddingBottom: 48 }}>
+        <Invitacion titulo={64} logo={false} />
+      </ScrollView>
+      <ScrollView style={{ width: 380, flexGrow: 0 }} contentContainerStyle={{ gap: 24, paddingTop: 40, paddingBottom: 48 }}>
+        <Texto v="seccion">{tc('ajustes.titulo')}</Texto>
+        <SelectorApariencia />
+        <SelectorIdioma />
+        <PieApp />
+      </ScrollView>
     </View>
   );
 }
@@ -330,15 +363,24 @@ function ContenidoAjustes({ usuario, onCerrar }: { usuario: Usuario | null; onCe
           <Icono nombre="xmark" tamano={15} color={t.text} peso="bold" />
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 24, paddingBottom: insets.bottom + 32 }}>
-        {usuario ? <GrupoNotificaciones usuario={usuario} onIr={(ruta) => { onCerrar(); router.push(ruta); }} /> : null}
-        {usuario ? <GrupoPrivacidad usuario={usuario} onIr={(ruta) => { onCerrar(); router.push(ruta); }} /> : null}
-        <SelectorApariencia />
-        <SelectorIdioma />
-        <GrupoLegal />
-        {usuario ? <GrupoCuenta usuario={usuario} onCerrar={onCerrar} /> : null}
-        <PieApp />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}>
+        <ListaAjustes usuario={usuario} onIr={(ruta) => { onCerrar(); router.push(ruta); }} onCerrar={onCerrar} />
       </ScrollView>
+    </View>
+  );
+}
+
+// Los ajustes en sí: en el teléfono van en la hoja; en el computador, en la pestaña Ajustes.
+function ListaAjustes({ usuario, onIr, onCerrar = () => {} }: { usuario: Usuario | null; onIr: (ruta: Parameters<typeof router.push>[0]) => void; onCerrar?: () => void }) {
+  return (
+    <View style={{ gap: 24 }}>
+      {usuario ? <GrupoNotificaciones usuario={usuario} onIr={onIr} /> : null}
+      {usuario ? <GrupoPrivacidad usuario={usuario} onIr={onIr} /> : null}
+      <SelectorApariencia />
+      <SelectorIdioma />
+      <GrupoLegal />
+      {usuario ? <GrupoCuenta usuario={usuario} onCerrar={onCerrar} /> : null}
+      <PieApp />
     </View>
   );
 }
@@ -361,119 +403,269 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
-function ConCuenta({ usuario }: { usuario: Usuario }) {
+// ---------- El perfil como un pase: la foto es el afiche ----------
+
+// Foto grande con el nombre encima. Sin foto, la inicial sobre un degradado açaí.
+function Afiche({ usuario, alto, redondeo = 0, onAjustes, arriba = 0 }: {
+  usuario: Usuario; alto: number; redondeo?: number; onAjustes?: () => void; arriba?: number;
+}) {
+  const { t: tr } = useTranslation('auth');
+  const nombre = usuario.nombreVisible || tr('perfil.sinNombre');
+  return (
+    <View style={[styles.afiche, { height: alto, borderRadius: redondeo }]}>
+      {usuario.foto ? (
+        <Image source={{ uri: usuario.foto }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={250} />
+      ) : (
+        <LinearGradient colors={['#7A2DB8', '#3A1060', '#160822']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.sinFoto]}>
+          <Text style={styles.inicial}>{nombre.charAt(0).toUpperCase()}</Text>
+        </LinearGradient>
+      )}
+      <LinearGradient colors={['rgba(0,0,0,0.42)', 'rgba(0,0,0,0)']} style={[styles.sombraArriba, { height: arriba + 90 }]} pointerEvents="none" />
+      <LinearGradient colors={['rgba(12,6,18,0)', 'rgba(12,6,18,0.55)', 'rgba(12,6,18,0.92)']} locations={[0, 0.5, 1]} style={styles.sombraAbajo} pointerEvents="none" />
+
+      {onAjustes ? (
+        <Pressable onPress={onAjustes} accessibilityRole="button" accessibilityLabel={tr('perfil.ajustes')} hitSlop={6}
+          style={({ pressed }) => [styles.botonVidrio, { top: arriba + 10 }, pressed && { opacity: 0.6 }]}>
+          <IconoBora nombre="ajustes" tamano={20} color="#FFFFFF" />
+        </Pressable>
+      ) : null}
+
+      <View style={styles.aficheTexto}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text style={styles.nombre} numberOfLines={2}>{nombre}</Text>
+          {usuario.pais ? <Bandera codigo={usuario.pais} alto={22} /> : null}
+        </View>
+        <View style={styles.lineaAfiche}>
+          {usuario.pais ? <Text style={styles.datoAfiche}>{nombrePais(usuario.pais)}</Text> : null}
+          {usuario.edad ? <Text style={styles.datoAfiche}>{tr('perfil.edad', { count: usuario.edad })}</Text> : null}
+          {usuario.edadVerificada ? (
+            <View style={styles.sello}>
+              <Text style={styles.selloTexto}>{tr('verificacion.verificada', { ns: 'comun' })}</Text>
+            </View>
+          ) : usuario.fechaNacimiento ? (
+            <Pressable onPress={() => router.push('/verificacion')} accessibilityRole="button" style={({ pressed }) => [styles.selloVacio, pressed && { opacity: 0.6 }]}>
+              <Text style={[styles.selloTexto, { color: '#FFFFFF' }]}>{tr('verificacion.empezarCorto', { ns: 'comun' })}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// Días entre dos fechas sin hora (las de la estadía vienen en UTC).
+const dia = (iso: string) => Math.floor(new Date(iso).getTime() / 864e5);
+
+// La estadía en Rio como una barra: llegada a la izquierda, salida a la derecha y hoy marcado.
+function Estadia({ llegada, salida }: { llegada: string; salida: string }) {
   const t = useTheme();
   const { t: tr } = useTranslation('auth');
-  const insets = useSafeAreaInsets();
-  const [ajustes, setAjustes] = useState(false);
+  const [hoy] = useState(() => Math.floor(Date.now() / 864e5));
+  const desde = dia(llegada);
+  const hasta = dia(salida);
+  if (hasta < hoy || hasta < desde) return null;
+  const total = hasta - desde + 1;
+  const antes = hoy < desde;
+  const avance = antes ? 0 : Math.min(1, (hoy - desde + 0.5) / total);
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={styles.estadiaCabeza}>
+        <Texto v="cuerpoFuerte">{tr('perfil.enRio')}</Texto>
+        <Texto v="detalle" style={{ fontWeight: '700', color: t.accentText }}>
+          {antes ? tr('perfil.llegasEn', { count: desde - hoy }) : tr('perfil.diaDe', { n: hoy - desde + 1, total })}
+        </Texto>
+      </View>
+      <View style={[styles.estadiaBarra, { backgroundColor: t.backgroundSelected }]}>
+        <View style={[styles.estadiaRelleno, { width: `${avance * 100}%`, backgroundColor: t.accent }]} />
+        {antes ? null : <View style={[styles.estadiaHoy, { left: `${avance * 100}%`, backgroundColor: t.sun, borderColor: t.background }]} />}
+      </View>
+      <View style={styles.estadiaCabeza}>
+        <Texto v="pie" secundario>{fechaSinAnio(llegada)}</Texto>
+        <Texto v="pie" secundario>{fechaSinAnio(salida)}</Texto>
+      </View>
+    </View>
+  );
+}
 
-  const viajes = usuario.fotos.slice(1);
-  const linea = [usuario.pais ? nombrePais(usuario.pais) : null, usuario.edad ? tr('perfil.edad', { count: usuario.edad }) : null]
-    .filter(Boolean)
-    .join(' · ');
-  const hayAcercaDe = usuario.intereses.length > 0 || usuario.paisesVisitados.length > 0 || usuario.idiomas.length > 0;
+function Cifra({ valor, etiqueta, primera }: { valor: number; etiqueta: string; primera?: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={[styles.cifra, !primera && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.separator }]}>
+      <Text style={[styles.cifraValor, { color: t.text }]}>{valor}</Text>
+      <Texto v="pie" secundario numberOfLines={1}>{etiqueta}</Texto>
+    </View>
+  );
+}
+
+function Cifras({ usuario }: { usuario: Usuario }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation('auth');
+  const planes = usePlanes();
+  return (
+    <View style={[styles.cifras, { borderColor: t.separator }]}>
+      <Cifra primera valor={planes?.length ?? 0} etiqueta={tr('perfil.cifras.planes')} />
+      <Cifra valor={usuario.paisesVisitados.length} etiqueta={tr('perfil.cifras.paises')} />
+      <Cifra valor={usuario.idiomas.length} etiqueta={tr('perfil.cifras.idiomas')} />
+    </View>
+  );
+}
+
+// Editar perfil (principal) y el Instagram, si lo tiene.
+function Acciones({ usuario }: { usuario: Usuario }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation('auth');
+  return (
+    <View style={styles.acciones}>
+      <Tocable ancho onPress={() => router.push('/perfil/editar')} style={[styles.accion, { backgroundColor: t.accent }]}>
+        <Texto v="detalle" style={{ color: t.onAccent, fontWeight: '700' }}>{tr('perfil.editarPerfil')}</Texto>
+      </Tocable>
+      {usuario.instagram ? (
+        <Tocable ancho onPress={() => Linking.openURL(`https://www.instagram.com/${usuario.instagram}/`)}
+          style={[styles.accion, { borderWidth: 1, borderColor: t.outline }]}>
+          <Texto v="detalle" numberOfLines={1} style={{ fontWeight: '700' }}>@{usuario.instagram}</Texto>
+        </Tocable>
+      ) : null}
+    </View>
+  );
+}
+
+// Hasta 3 fotos de viaje en una fila; los huecos invitan a agregar.
+function Viajes({ usuario }: { usuario: Usuario }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation('auth');
+  const viajes = usuario.fotos.slice(1, 4);
+  const huecos = Math.max(0, 3 - viajes.length);
+  return (
+    <View style={{ gap: 12 }}>
+      <Texto v="seccion">{tr('perfil.viajes')}</Texto>
+      <View style={styles.grillaViajes}>
+        {viajes.map((url) => (
+          <Image key={url} source={{ uri: url }} style={[styles.fotoViaje, { flex: 1, backgroundColor: t.backgroundElement }]} contentFit="cover" transition={200} />
+        ))}
+        {Array.from({ length: huecos }, (_, i) => i === 0 ? (
+          <Tocable key="agregar" ancho onPress={() => router.push('/perfil/editar')} etiqueta={tr('perfil.agregarFoto')}
+            style={[styles.fotoViaje, { width: '100%' }, styles.agregarFoto, { borderColor: t.outline }]}>
+            <IconoBora nombre="mas" tamano={22} color={t.textSecondary} />
+            <Texto v="pie" secundario style={{ fontWeight: '600' }}>{tr('perfil.agregarFoto')}</Texto>
+          </Tocable>
+        ) : <View key={i} style={[styles.fotoViaje, { flex: 1, backgroundColor: t.backgroundElement, opacity: 0.5 }]} />)}
+      </View>
+    </View>
+  );
+}
+
+function SobreMi({ usuario }: { usuario: Usuario }) {
+  const { t: tr } = useTranslation('auth');
+  if (!usuario.intereses.length && !usuario.paisesVisitados.length && !usuario.idiomas.length) return null;
+  return (
+    <View style={{ gap: 18 }}>
+      <Texto v="seccion">{tr('perfil.sobreMi')}</Texto>
+      {usuario.intereses.length > 0 && (
+        <Seccion titulo={tr('perfil.intereses')}>
+          <View style={styles.etiquetas}>{usuario.intereses.map((i) => <Etiqueta key={i} texto={nombreInteres(i)} />)}</View>
+        </Seccion>
+      )}
+      {usuario.paisesVisitados.length > 0 && (
+        <Seccion titulo={tr('perfil.paisesVisitados', { count: usuario.paisesVisitados.length })}>
+          <Banderas codigos={usuario.paisesVisitados} alto={22} gap={8} />
+        </Seccion>
+      )}
+      {usuario.idiomas.length > 0 && (
+        <Seccion titulo={tr('perfil.idiomas')}>
+          <View style={styles.etiquetas}>
+            {usuario.idiomas.map((c) => <Etiqueta key={c} texto={tr(`idiomas.${c}`, { defaultValue: c.toUpperCase() })} />)}
+          </View>
+        </Seccion>
+      )}
+    </View>
+  );
+}
+
+// Teléfono: el afiche ocupa la parte de arriba y debajo va todo lo demás.
+function ConCuenta({ usuario }: { usuario: Usuario }) {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [ajustes, setAjustes] = useState(false);
+  // Sobre la foto, la hora y la batería van en blanco.
+  useFocusEffect(useCallback(() => {
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('auto');
+  }, []));
 
   return (
-    <View style={[styles.cuerpo, { paddingTop: insets.top + 14 }]}>
-      {/* Encabezado compacto: foto, nombre y bandera, y el botón de ajustes. */}
-      <Animated.View entering={entrada(0)} style={styles.identidad}>
-        <Tocable onPress={() => router.push('/perfil/editar')} etiqueta={tr('perfil.editarPerfil')}
-          style={[styles.avatar, { backgroundColor: t.accentSoft }]}>
-          {usuario.foto ? <Image source={{ uri: usuario.foto }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : (
-            <Texto v="titulo" style={{ color: t.accentSoftText }}>{(usuario.nombreVisible || '?').charAt(0).toUpperCase()}</Texto>
-          )}
-        </Tocable>
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Texto v="titulo" numberOfLines={1} style={{ flexShrink: 1 }}>{usuario.nombreVisible || tr('perfil.sinNombre')}</Texto>
-            {usuario.pais ? <Bandera codigo={usuario.pais} alto={16} /> : null}
-          </View>
-          {linea ? <Texto v="detalle" secundario numberOfLines={1}>{linea}</Texto> : null}
-        </View>
-        <Pressable onPress={() => setAjustes(true)} accessibilityRole="button" accessibilityLabel={tr('perfil.ajustes')}
-          style={({ pressed }) => [styles.redondo, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.6 }]}>
-          <Icono nombre="line.3.horizontal.decrease" tamano={18} color={t.text} peso="semibold" />
-        </Pressable>
+    <View>
+      <Animated.View entering={FadeIn.duration(350)}>
+        <Afiche usuario={usuario} alto={Math.round(Math.min(Math.max(height * 0.56, 380), 560))} arriba={insets.top} onAjustes={() => setAjustes(true)} />
       </Animated.View>
-
-      <Animated.View entering={entrada(1)} style={styles.insignias}>
-        <Tocable onPress={() => router.push('/perfil/editar')} style={[styles.insignia, { backgroundColor: t.backgroundElement }]}>
-          <Icono nombre="pencil" tamano={13} color={t.text} />
-          <Texto v="pie" style={{ fontWeight: '600' }}>{tr('perfil.editarPerfil')}</Texto>
-        </Tocable>
-        {usuario.edadVerificada ? (
-          <View style={[styles.insignia, { backgroundColor: t.accentSoft }]}>
-            <Icono nombre="checkmark.seal.fill" tamano={13} color={t.accentSoftText} />
-            <Texto v="pie" style={{ fontWeight: '600', color: t.accentSoftText }}>{tr('verificacion.verificada', { ns: 'comun' })}</Texto>
-          </View>
-        ) : usuario.fechaNacimiento ? (
-          <Tocable onPress={() => router.push('/verificacion')} style={[styles.insignia, { backgroundColor: t.backgroundElement }]}>
-            <Icono nombre="checkmark.seal.fill" tamano={13} color={t.textSecondary} />
-            <Texto v="pie" style={{ fontWeight: '600' }}>{tr('verificacion.empezarCorto', { ns: 'comun' })}</Texto>
-          </Tocable>
-        ) : null}
-        {usuario.instagram ? (
-          <Tocable onPress={() => Linking.openURL(`https://www.instagram.com/${usuario.instagram}/`)} style={[styles.insignia, { backgroundColor: t.backgroundElement }]}>
-            <Icono nombre="camera" tamano={13} color={t.text} />
-            <Texto v="pie" style={{ fontWeight: '600' }}>@{usuario.instagram}</Texto>
-          </Tocable>
-        ) : null}
+      {/* Lo que no aplica (sin estadía, perfil completo) no deja huecos: esos componentes devuelven null. */}
+      <Animated.View entering={entrada(1)} style={styles.cuerpo}>
+        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} /> : null}
+        <Acciones usuario={usuario} />
+        <Cifras usuario={usuario} />
+        <MisPlanes />
+        <TarjetaCompletar usuario={usuario} />
+        <Viajes usuario={usuario} />
+        <SobreMi usuario={usuario} />
       </Animated.View>
-
-      <Animated.View entering={entrada(2)}><MisPlanes /></Animated.View>
-
-      <Animated.View entering={entrada(2)}><TarjetaCompletar usuario={usuario} /></Animated.View>
-
-      <Animated.View entering={entrada(3)} style={{ gap: 12 }}>
-        <View style={styles.cabezaSeccion}>
-          <Texto v="seccion">{tr('perfil.viajes')}</Texto>
-          {viajes.length < 3 ? <BotonTextoChico texto={tr('perfil.agregarFoto')} onPress={() => router.push('/perfil/editar')} /> : null}
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }} style={{ marginHorizontal: -20 }}>
-          {viajes.map((url) => (
-            <Image key={url} source={{ uri: url }} style={[styles.fotoViaje, { backgroundColor: t.backgroundElement }]} contentFit="cover" transition={200} />
-          ))}
-          {viajes.length < 3 && (
-            <Tocable onPress={() => router.push('/perfil/editar')} style={[styles.fotoViaje, styles.agregarFoto, { borderColor: t.outline }]}>
-              <Icono nombre="plus" tamano={22} color={t.textSecondary} peso="semibold" />
-              <Texto v="pie" secundario style={{ fontWeight: '600' }}>{tr('perfil.agregarFoto')}</Texto>
-            </Tocable>
-          )}
-        </ScrollView>
-      </Animated.View>
-
-      {hayAcercaDe && (
-        <Animated.View entering={entrada(4)} style={{ gap: 18 }}>
-          {usuario.intereses.length > 0 && (
-            <Seccion titulo={tr('perfil.intereses')}>
-              <View style={styles.etiquetas}>{usuario.intereses.map((i) => <Etiqueta key={i} texto={nombreInteres(i)} />)}</View>
-            </Seccion>
-          )}
-          {usuario.paisesVisitados.length > 0 && (
-            <Seccion titulo={tr('perfil.paisesVisitados', { count: usuario.paisesVisitados.length })}>
-              <Banderas codigos={usuario.paisesVisitados} alto={22} gap={8} />
-            </Seccion>
-          )}
-          {usuario.idiomas.length > 0 && (
-            <Seccion titulo={tr('perfil.idiomas')}>
-              <View style={styles.etiquetas}>
-                {usuario.idiomas.map((c) => <Etiqueta key={c} texto={tr(`idiomas.${c}`, { defaultValue: c.toUpperCase() })} />)}
-              </View>
-            </Seccion>
-          )}
-        </Animated.View>
-      )}
       <HojaAjustes visible={ajustes} usuario={usuario} onCerrar={() => setAjustes(false)} />
     </View>
   );
 }
 
-function BotonTextoChico({ texto, onPress }: { texto: string; onPress: () => void }) {
+// Pestañas Perfil | Ajustes del computador.
+function Pestanas({ activa, onCambiar }: { activa: 'perfil' | 'ajustes'; onCambiar: (p: 'perfil' | 'ajustes') => void }) {
   const t = useTheme();
+  const { t: tr } = useTranslation('auth');
   return (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button">
-      {({ pressed }) => <Texto v="detalle" style={{ color: t.accentText, fontWeight: '600', opacity: pressed ? 0.5 : 1 }}>{texto}</Texto>}
-    </Pressable>
+    <View style={[styles.pestanas, { borderBottomColor: t.separator }]}>
+      {(['perfil', 'ajustes'] as const).map((p) => {
+        const on = p === activa;
+        return (
+          <Pressable key={p} onPress={() => onCambiar(p)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={styles.pestana}>
+            {({ hovered }: { hovered?: boolean }) => (
+              <>
+                <Texto v="cuerpoFuerte" style={{ color: on || hovered ? t.text : t.textSecondary, fontWeight: on ? '700' : '600' }}>
+                  {p === 'perfil' ? tr('perfil.titulo') : tr('perfil.ajustes')}
+                </Texto>
+                <View style={[styles.pestanaLinea, { backgroundColor: on ? t.accent : 'transparent' }]} />
+              </>
+            )}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// Computador: a la izquierda el pase fijo (afiche, estadía, cifras, editar) y a la derecha las pestañas.
+function ConCuentaEscritorio({ usuario }: { usuario: Usuario }) {
+  const [pestana, setPestana] = useState<'perfil' | 'ajustes'>('perfil');
+  return (
+    <View style={styles.escritorio}>
+      <ScrollView style={styles.columnaPase} contentContainerStyle={{ gap: 22, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        <Afiche usuario={usuario} alto={440} redondeo={8} />
+        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} /> : null}
+        <Cifras usuario={usuario} />
+        <Acciones usuario={usuario} />
+      </ScrollView>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Pestanas activa={pestana} onCambiar={setPestana} />
+        <ScrollView contentContainerStyle={{ paddingTop: 28, paddingBottom: 48 }}>
+          {pestana === 'perfil' ? (
+            <Animated.View key="perfil" entering={FadeIn.duration(200)} style={{ gap: 32 }}>
+              <MisPlanes />
+              <TarjetaCompletar usuario={usuario} />
+              <Viajes usuario={usuario} />
+              <SobreMi usuario={usuario} />
+            </Animated.View>
+          ) : (
+            <Animated.View key="ajustes" entering={FadeIn.duration(200)}>
+              <ListaAjustes usuario={usuario} onIr={(ruta) => router.push(ruta)} />
+            </Animated.View>
+          )}
+        </ScrollView>
+      </View>
+    </View>
   );
 }
 
@@ -481,19 +673,24 @@ export default function PerfilScreen() {
   const tema = useTheme();
   const insets = useSafeAreaInsets();
   const { cargando, usuario } = useSesion();
-  const scroll = useSharedValue(0);
-  const alDesplazar = useAnimatedScrollHandler((e) => { scroll.set(e.contentOffset.y); });
+  const escritorio = useLayoutMode() === 'desktop';
+
+  if (escritorio && !cargando) {
+    return (
+      <View style={[styles.pantalla, { backgroundColor: tema.background }]}>
+        {usuario ? <ConCuentaEscritorio usuario={usuario} /> : <SinCuentaEscritorio />}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.pantalla, { backgroundColor: tema.background }]}>
-      <Animated.ScrollView
+      <ScrollView
         style={styles.scroll}
-        onScroll={alDesplazar}
-        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + BottomTabInset + 28 }}>
         {cargando ? <Cargando style={{ marginTop: insets.top + 64 }} /> : usuario ? <ConCuenta usuario={usuario} /> : <SinCuenta />}
-      </Animated.ScrollView>
+      </ScrollView>
     </View>
   );
 }
@@ -501,10 +698,9 @@ export default function PerfilScreen() {
 const styles = StyleSheet.create({
   pantalla: { flex: 1, alignItems: 'center' },
   scroll: { width: '100%', maxWidth: COLUMN_WIDTH },
-  blanco: { color: '#FFFFFF' },
 
   // sin cuenta
-  lineupSinCuenta: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 4 },
+  lineupSinCuenta: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 4 },
   verAgenda: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
   beneficio: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   beneficioIcono: { width: 36, height: 36, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
@@ -522,30 +718,56 @@ const styles = StyleSheet.create({
   // idioma
   filaIdioma: { minHeight: 56, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', alignItems: 'center' },
 
+  // afiche
+  afiche: { width: '100%', overflow: 'hidden', backgroundColor: '#160822', justifyContent: 'flex-end' },
+  sinFoto: { alignItems: 'center', justifyContent: 'center' },
+  inicial: { fontFamily: FuenteTitulo.cursiva, fontSize: 180, lineHeight: 190, color: 'rgba(255,255,255,0.9)', paddingRight: 12 },
+  sombraArriba: { position: 'absolute', left: 0, right: 0, top: 0 },
+  sombraAbajo: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
+  botonVidrio: {
+    position: 'absolute', right: 16, width: 44, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)',
+  },
+  aficheTexto: { paddingHorizontal: 20, paddingBottom: 20, gap: 8 },
+  nombre: { flexShrink: 1, fontFamily: FuenteTitulo.cursiva, fontSize: 54, lineHeight: 54, color: '#FFFFFF', paddingRight: 4, paddingTop: 4 },
+  lineaAfiche: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
+  datoAfiche: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
+  sello: { height: 24, paddingHorizontal: 8, borderRadius: 4, justifyContent: 'center', backgroundColor: '#FFC83D' },
+  selloVacio: { height: 24, paddingHorizontal: 8, borderRadius: 4, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
+  selloTexto: { fontSize: 12, fontWeight: '800', color: '#1A1020' },
+
+  // estadía, cifras y acciones
+  estadiaCabeza: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
+  estadiaBarra: { height: 6, borderRadius: 3, justifyContent: 'center' },
+  estadiaRelleno: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
+  estadiaHoy: { position: 'absolute', width: 14, height: 14, borderRadius: 7, marginLeft: -7, borderWidth: 2 },
+  cifras: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
+  cifra: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 6 },
+  cifraValor: { fontFamily: FuenteTitulo.cursiva, fontSize: 34, lineHeight: 36, paddingRight: 2 },
+  acciones: { flexDirection: 'row', gap: 10 },
+  accion: { height: 44, borderRadius: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+
   // con cuenta
-  editar: { position: 'absolute', right: 16, zIndex: 2 },
-  editarVidrio: { height: 34, paddingHorizontal: 16, borderRadius: 17, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
-  cuerpo: { paddingHorizontal: 20, gap: 22 },
-  identidad: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  cuerpo: { paddingHorizontal: 20, paddingTop: 20, gap: 26 },
   redondo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   cabezaHoja: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 16 },
-  cabezaSeccion: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   paso: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
   check: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },
-  insignia: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 13, borderRadius: 17 },
-  cifras: { flexDirection: 'row', borderRadius: 12, paddingVertical: 14 },
-  cifra: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 6 },
-  completar: { padding: 16, paddingBottom: 6, borderRadius: 20, gap: 10 },
+  completar: { padding: 16, paddingBottom: 6, borderRadius: 8, gap: 10 },
   completarCabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
   barra: { height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
   barraRelleno: { height: 6, borderRadius: 3 },
-  fotoViaje: { width: 128, height: 160, borderRadius: 16, overflow: 'hidden' },
-  agregarFoto: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderStyle: 'dashed' },
-  agregarIcono: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  tarjeta: { borderRadius: 12, padding: 16, gap: 20 },
+  grillaViajes: { flexDirection: 'row', gap: 8 },
+  fotoViaje: { aspectRatio: 4 / 5, borderRadius: 6, overflow: 'hidden' },
+  agregarFoto: { alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed' },
   etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  etiqueta: { height: 32, paddingHorizontal: 12, borderRadius: 8, justifyContent: 'center' },
-  salir: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  etiqueta: { height: 32, paddingHorizontal: 12, borderRadius: 6, justifyContent: 'center' },
+
+  // computador
+  escritorio: { flex: 1, width: '100%', maxWidth: 1120, flexDirection: 'row', gap: 48, paddingHorizontal: 40, paddingTop: 36 },
+  columnaPase: { width: 340, flexGrow: 0, flexShrink: 0 },
+  pestanas: { flexDirection: 'row', gap: 28, borderBottomWidth: StyleSheet.hairlineWidth },
+  pestana: { paddingTop: 6, gap: 10 },
+  pestanaLinea: { height: 3, borderRadius: 2 },
+  sinCuentaEscritorio: { flex: 1, width: '100%', maxWidth: 1120, flexDirection: 'row', gap: 56, paddingHorizontal: 40 },
 });

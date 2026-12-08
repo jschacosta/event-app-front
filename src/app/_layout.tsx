@@ -64,7 +64,8 @@ function TemaNavegador({ oscuro }: { oscuro: boolean }) {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const columna = useLayoutMode() !== 'phone';
+  const modo = useLayoutMode();
+  const columna = modo !== 'phone';
   // La letra de los títulos viene con la app; se espera a que cargue (la pantalla de inicio sigue visible).
   const [fuentesListas, errorFuentes] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_900Black_Italic });
   if (!fuentesListas && !errorFuentes) return null;
@@ -82,7 +83,8 @@ export default function RootLayout() {
             headerShown: false,
             // En el computador y la tablet, las pantallas sueltas (un evento abierto por enlace, una guía, editar el perfil)
             // van en una columna centrada en vez de estirarse de lado a lado. El mapa y las pestañas usan todo el ancho.
-            contentStyle: columna && route.name !== '(tabs)' && route.name !== 'mapa'
+            // El acceso en el computador tiene su propia pantalla dividida, también a todo el ancho.
+            contentStyle: columna && route.name !== '(tabs)' && route.name !== 'mapa' && !(route.name === 'auth' && modo === 'desktop')
               ? { width: '100%', maxWidth: COLUMN_WIDTH + 80, alignSelf: 'center' } : undefined,
           })}>
             <Stack.Screen name="(tabs)" />

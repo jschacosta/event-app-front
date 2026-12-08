@@ -17,7 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Cargando } from '@/components/cargando';
+import { AccesoEscritorio } from '@/components/auth-showcase';
 import { FOTOS_INTRO } from '@/components/intro/escenas';
+import { useLayoutMode } from '@/lib/desktop';
 import { fuenteWeb } from '@/components/ui';
 
 export const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -89,6 +91,20 @@ export function PantallaFormulario({ titulo, texto, children, foto = FOTOS_INTRO
   titulo: string; texto?: string; children: ReactNode; foto?: string;
 }) {
   const insets = useSafeAreaInsets();
+  const escritorio = useLayoutMode() === 'desktop';
+  // En el computador, la misma pantalla dividida del acceso: fotos a la izquierda, formulario a la derecha.
+  if (escritorio) {
+    return (
+      <AccesoEscritorio>
+        <StatusBar style="light" />
+        <View style={{ gap: 8 }}>
+          <TextoAuth style={s.titulo}>{titulo}</TextoAuth>
+          {texto ? <TextoAuth suave style={{ fontSize: 17, lineHeight: 23 }}>{texto}</TextoAuth> : null}
+        </View>
+        <View style={{ gap: 18 }}>{children}</View>
+      </AccesoEscritorio>
+    );
+  }
   return (
     <View style={s.pantalla}>
       <StatusBar style="light" />
