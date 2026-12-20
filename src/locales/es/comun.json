@@ -957,7 +957,10 @@
     "todaCiudad": "Toda la ciudad",
     "zonaVacia": "No hay eventos en esta zona del mapa.",
     "acercar": "Acercar",
-    "alejar": "Alejar"
+    "alejar": "Alejar",
+    "rangoHoy": "Hoy",
+    "rangoSemana": "Próximos 7 días",
+    "completo": "Abrir mapa completo"
   },
   "cerca": {
     "boton": "Cerca de mí",

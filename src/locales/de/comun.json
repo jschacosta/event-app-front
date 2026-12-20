@@ -957,7 +957,10 @@
     "todaCiudad": "Ganze Stadt",
     "zonaVacia": "Keine Events in diesem Kartenbereich.",
     "acercar": "Vergrößern",
-    "alejar": "Verkleinern"
+    "alejar": "Verkleinern",
+    "rangoHoy": "Heute",
+    "rangoSemana": "Nächste 7 Tage",
+    "completo": "Ganze Karte öffnen"
   },
   "cerca": {
     "boton": "In meiner Nähe",

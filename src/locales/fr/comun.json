@@ -957,7 +957,10 @@
     "todaCiudad": "Toute la ville",
     "zonaVacia": "Aucun événement dans cette partie de la carte.",
     "acercar": "Zoomer",
-    "alejar": "Dézoomer"
+    "alejar": "Dézoomer",
+    "rangoHoy": "Aujourd'hui",
+    "rangoSemana": "7 prochains jours",
+    "completo": "Ouvrir la carte"
   },
   "cerca": {
     "boton": "Près de moi",

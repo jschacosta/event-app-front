@@ -35,6 +35,7 @@ import { distancia, pedirPosicion, textoDistancia, usePosicion, type Posicion } 
 import { CHAT_ACTIVO } from '@/lib/funciones';
 import { COLUMN_WIDTH, FADE_MS, MOVE_MS, PANEL_WIDTH, openEvent, transition, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
 import { EventDetail } from '@/app/evento/[id]/index';
+import { MapaAgenda } from '@/components/mapa-agenda';
 
 // Agenda de Bora, armada como un line-up: el número del día va grande en su propia columna,
 // con una línea que une los eventos de ese día, y cada fila dice qué, a qué hora, dónde, cuánto y quién va.
@@ -240,6 +241,8 @@ function Agenda() {
   const { token, cargando: leyendoSesion } = useSesion();
   const { t: tr, i18n } = useTranslation();
   const ciudad = useCiudad();
+  // En el computador la agenda parte con el mapa; en el teléfono y la tableta, no.
+  const conMapaArriba = useLayoutMode() === 'desktop';
   const [dia, setDia] = useState<string | null>(null); // null = todas las fechas
   // La agenda llega por partes (ver lib/agenda.ts): primero la semana, el resto a medida que se pide.
   const agenda = useAgenda(ciudad.id);
@@ -464,6 +467,9 @@ function Agenda() {
               {CON_MAPA ? <BotonMapa onPress={verMapa} /> : null}
             </View>
           </View>
+          {conMapaArriba ? (
+            <MapaAgenda eventos={eventos} ahora={ahora} dia={dia} genero={genero} barrio={barrio} posicion={posicion} onVerMapa={verMapa} />
+          ) : null}
           <View style={styles.margen}><AvisoSinConexion desde={horaDeLista(ciudad.id)} style={{ marginBottom: 10 }} /></View>
 
           {/* El buscador siempre a la vista; al bajar pasa al encabezado compacto */}

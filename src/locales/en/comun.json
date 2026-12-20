@@ -957,7 +957,10 @@
     "todaCiudad": "Whole city",
     "zonaVacia": "No events in this part of the map.",
     "acercar": "Zoom in",
-    "alejar": "Zoom out"
+    "alejar": "Zoom out",
+    "rangoHoy": "Today",
+    "rangoSemana": "Next 7 days",
+    "completo": "Open full map"
   },
   "cerca": {
     "boton": "Near me",

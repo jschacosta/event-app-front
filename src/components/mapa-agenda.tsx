@@ -1,0 +1,141 @@
+// Mapa al inicio de la agenda en el computador. Muestra lo mismo que la lista de abajo (categoría,
+// barrio y día elegidos): si no hay un día elegido, lo de hoy; si hoy no queda nada con ubicación,
+// los próximos 7 días. Al hacer clic en un pin se abre la ficha a la derecha, igual que desde la lista.
+// Parte encuadrado de Copacabana al Centro (donde está casi todo); con un barrio elegido o si ahí
+// no hay nada, se ajusta a los pines. «Dónde estoy» lleva el mapa a la ubicación de la persona.
+// La rueda del mouse sigue bajando la página; para acercar están los botones + y −.
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { BotonControlMapa, enVivo, useCuando } from '@/components/map-desktop';
+import { IconoBora } from '@/components/iconos-bora';
+import { MapaEventos, type MapaEventosRef } from '@/components/mapa-eventos';
+import { Texto } from '@/components/ui';
+import { useTheme } from '@/hooks/use-theme';
+import type { Evento } from '@/lib/api';
+import { FADE_MS, selectEvent, transition, useSelectedEvent } from '@/lib/desktop';
+import { claveDia, claveHoy, encabezadoDia } from '@/lib/fechas';
+import { pedirPosicion, type Posicion } from '@/lib/ubicacion';
+
+const ALTO = 380;
+const SEMANA_MS = 7 * 24 * 60 * 60 * 1000;
+// [oeste, sur, este, norte]: de Copacabana (Forte) al Centro.
+const COPA_CENTRO: [number, number, number, number] = [-43.205, -22.986, -43.172, -22.905];
+const dentro = (e: Evento, [w, s, e2, n]: [number, number, number, number]) => e.lng! >= w && e.lng! <= e2 && e.lat! >= s && e.lat! <= n;
+const conUbicacion = (e: Evento) => e.lat != null && e.lng != null;
+
+export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero, barrio, posicion, onVerMapa }: {
+  eventos: Evento[] | null;
+  ahora: number;
+  dia: string | null;
+  genero: string | null;
+  barrio: string | null;
+  posicion: Posicion | null;
+  onVerMapa: () => void;
+}) {
+  const t = useTheme();
+  const { t: tr } = useTranslation();
+  const cuando = useCuando();
+  const mapa = useRef<MapaEventosRef>(null);
+  const id = useSelectedEvent();
+  const [resaltado, setResaltado] = useState<string | null>(null);
+
+  const { visibles, rango } = useMemo(() => {
+    const base = (eventos ?? []).filter((e) => conUbicacion(e)
+      && (!genero || e.generos.includes(genero)) && (!barrio || e.barrio === barrio)
+      && new Date(e.fin).getTime() > ahora);
+    if (dia) return { visibles: base.filter((e) => claveDia(e.inicio) === dia || (dia === claveHoy() && enVivo(e, ahora))), rango: encabezadoDia(dia) };
+    const hoy = base.filter((e) => enVivo(e, ahora) || claveDia(e.inicio) === claveHoy());
+    if (hoy.length) return { visibles: hoy, rango: tr('mapa.rangoHoy') };
+    return { visibles: base.filter((e) => new Date(e.inicio).getTime() < ahora + SEMANA_MS), rango: tr('mapa.rangoSemana') };
+  }, [eventos, dia, genero, barrio, ahora, tr]);
+
+  const vista = !barrio && visibles.some((e) => dentro(e, COPA_CENTRO)) ? COPA_CENTRO : null;
+  const [buscando, setBuscando] = useState(false);
+  const dondeEstoy = async () => {
+    if (posicion) mapa.current?.irA(posicion);
+    setBuscando(true);
+    const p = await pedirPosicion();
+    setBuscando(false);
+    if (p) mapa.current?.irA(p);
+  };
+
+  const porId = useMemo(() => new Map(visibles.map((e) => [e.id, e])), [visibles]);
+  const resumen = useCallback((x: string) => {
+    const e = porId.get(x);
+    return e ? { arriba: cuando(e, ahora), titulo: e.titulo, abajo: e.lugar ?? e.barrio ?? '' } : null;
+  }, [porId, cuando, ahora]);
+
+  if (!eventos) return <View style={[styles.caja, { backgroundColor: t.backgroundElement }]} />;
+
+  return (
+    <View style={[styles.caja, { backgroundColor: t.backgroundElement, borderColor: t.outline }]}>
+      {visibles.length ? (
+        <MapaEventos
+          ref={mapa}
+          eventos={visibles}
+          ahora={ahora}
+          elegidos={id && porId.has(id) ? [id] : []}
+          posicion={posicion}
+          margen={{ top: 48, bottom: 8 }}
+          onElegir={(ids) => selectEvent(ids[0] ?? null)}
+          resaltado={resaltado}
+          onResaltar={setResaltado}
+          resumen={resumen}
+          sinZoomConRueda
+          vista={vista}
+        />
+      ) : (
+        <View style={styles.vacio}>
+          <IconoBora nombre="mapa" tamano={28} color={t.textSecondary} />
+          <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('mapa.vacio')}</Texto>
+        </View>
+      )}
+
+      <View style={styles.arriba} pointerEvents="box-none">
+        <View style={[styles.etiqueta, { backgroundColor: t.card, borderColor: t.outline }]}>
+          <Texto v="detalle" style={{ fontWeight: '800' }}>{tr('mapa.eventos', { count: visibles.length })}</Texto>
+          <Texto v="detalle" secundario>· {rango}</Texto>
+        </View>
+        <Pressable
+          onPress={onVerMapa}
+          accessibilityRole="button"
+          style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
+            styles.completo, styles.colorSuave,
+            { backgroundColor: hovered ? t.accentText : t.accent },
+            pressed && { opacity: 0.85 },
+          ]}>
+          <IconoBora nombre="mapa" tamano={16} color={t.onAccent} />
+          <Texto v="detalle" style={{ fontWeight: '800', color: t.onAccent }}>{tr('mapa.completo')}</Texto>
+        </Pressable>
+      </View>
+
+      {visibles.length ? (
+        <View style={[styles.controles, { borderColor: t.outline }]}>
+          <BotonControlMapa icono="mas" etiqueta={tr('mapa.acercar')} onPress={() => mapa.current?.acercar?.(1)} />
+          <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.outline }} />
+          <BotonControlMapa icono="menos" etiqueta={tr('mapa.alejar')} onPress={() => mapa.current?.acercar?.(-1)} />
+          <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.outline }} />
+          <BotonControlMapa icono="cerca" etiqueta={tr('mapa.dondeEstoy')} onPress={dondeEstoy} apagado={buscando} />
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  caja: { height: ALTO, marginHorizontal: 16, marginTop: 14, borderRadius: 16, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  vacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32 },
+  arriba: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  etiqueta: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1,
+    boxShadow: '0 6px 18px rgba(0,0,0,0.3)',
+  },
+  completo: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, height: 34, paddingHorizontal: 14, borderRadius: 17,
+    boxShadow: '0 6px 18px rgba(0,0,0,0.3)',
+  },
+  controles: { position: 'absolute', right: 12, bottom: 44, borderRadius: 8, borderWidth: 1, overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,0.3)' },
+  colorSuave: transition('background-color, opacity', FADE_MS),
+});

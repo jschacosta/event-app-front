@@ -32,11 +32,15 @@ type Props = {
   onResaltar?: (id: string | null) => void;
   onMover?: () => void;
   resumen?: (id: string) => ResumenPin | null;
+  // Mapa dentro de una página que se desplaza: la rueda del mouse mueve la página, no el zoom.
+  sinZoomConRueda?: boolean;
+  // Encuadre fijo [oeste, sur, este, norte] en vez de ajustarse a todos los pines.
+  vista?: [number, number, number, number] | null;
 };
 
 const filtroElegidos = (ids: string[]): ExpressionSpecification => ['in', ['get', 'id'], ['literal', ids]];
 
-export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEventos({ eventos, ahora, elegidos, posicion, margen, onElegir, resaltado = null, onResaltar, onMover, resumen }, ref) {
+export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEventos({ eventos, ahora, elegidos, posicion, margen, onElegir, resaltado = null, onResaltar, onMover, resumen, sinZoomConRueda, vista }, ref) {
   const t = useTheme();
   const modo = useColorScheme() === 'dark' ? 'oscuro' : 'claro';
   const estilo = useEstilo(modo);
@@ -52,7 +56,7 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
       properties: { id: e.id, vivo: new Date(e.inicio).getTime() <= ahora && ahora < new Date(e.fin).getTime() ? 1 : 0 },
     })),
   }), [eventos, ahora]);
-  const caja = useMemo(() => encuadre(eventos), [eventos]);
+  const caja = useMemo(() => vista ?? encuadre(eventos), [vista, eventos]);
   const relleno = { top: margen.top + 24, bottom: margen.bottom + 24, left: 36, right: 36 };
 
   // Lo último de cada prop, para los manejadores del mapa (que se registran una sola vez).
@@ -92,6 +96,7 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
       pitchWithRotate: false,
     });
     m.touchZoomRotate.disableRotation();
+    if (sinZoomConRueda) m.scrollZoom.disable();
     mapa.current = m;
 
     m.on('load', () => {

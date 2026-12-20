@@ -40,6 +40,8 @@ type Props = {
   onResaltar?: (id: string | null) => void;
   onMover?: () => void;
   resumen?: (id: string) => ResumenPin | null;
+  sinZoomConRueda?: boolean; // solo web
+  vista?: [number, number, number, number] | null; // solo web
 };
 
 export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEventos({ eventos, ahora, elegidos, posicion, margen, onElegir }, ref) {

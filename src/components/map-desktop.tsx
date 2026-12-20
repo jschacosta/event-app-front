@@ -26,9 +26,9 @@ import { distancia, type Posicion, textoDistancia } from '@/lib/ubicacion';
 
 const ANCHO_LISTA = 400;
 
-const enVivo = (e: Evento, ahora: number) => new Date(e.inicio).getTime() <= ahora && ahora < new Date(e.fin).getTime();
+export const enVivo = (e: Evento, ahora: number) => new Date(e.inicio).getTime() <= ahora && ahora < new Date(e.fin).getTime();
 
-function useCuando() {
+export function useCuando() {
   const { t: tr } = useTranslation();
   return useCallback((e: Evento, ahora: number) => (enVivo(e, ahora)
     ? tr('agenda.hastaCorto', { hora: hora(e.fin) })
@@ -86,7 +86,7 @@ const FilaMapa = memo(function FilaMapa({ e, ahora, posicion, elegida, resaltada
   );
 });
 
-function BotonMapa({ icono, etiqueta, onPress, apagado }: { icono: 'mas' | 'menos' | 'cerca'; etiqueta: string; onPress: () => void; apagado?: boolean }) {
+export function BotonControlMapa({ icono, etiqueta, onPress, apagado }: { icono: 'mas' | 'menos' | 'cerca'; etiqueta: string; onPress: () => void; apagado?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
@@ -268,12 +268,12 @@ export function MapaEscritorio({ mapa, eventos, ahora, posicion, cargando, ciuda
         ) : null}
         <View style={styles.controles}>
           <View style={[styles.grupoControles, { borderColor: t.outline }]}>
-            <BotonMapa icono="mas" etiqueta={tr('mapa.acercar')} onPress={() => mapa.current?.acercar?.(1)} />
+            <BotonControlMapa icono="mas" etiqueta={tr('mapa.acercar')} onPress={() => mapa.current?.acercar?.(1)} />
             <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.outline }} />
-            <BotonMapa icono="menos" etiqueta={tr('mapa.alejar')} onPress={() => mapa.current?.acercar?.(-1)} />
+            <BotonControlMapa icono="menos" etiqueta={tr('mapa.alejar')} onPress={() => mapa.current?.acercar?.(-1)} />
           </View>
           <View style={[styles.grupoControles, { borderColor: t.outline }]}>
-            <BotonMapa icono="cerca" etiqueta={tr('mapa.dondeEstoy')} onPress={onDondeEstoy} apagado={buscando} />
+            <BotonControlMapa icono="cerca" etiqueta={tr('mapa.dondeEstoy')} onPress={onDondeEstoy} apagado={buscando} />
           </View>
         </View>
       </View>
