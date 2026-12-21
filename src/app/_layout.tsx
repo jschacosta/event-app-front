@@ -1,6 +1,6 @@
 import '@/lib/error-arranque';
 import '@/lib/i18n';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, usePathname, useSegments } from 'expo-router';
 import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_900Black_Italic, useFonts } from '@expo-google-fonts/barlow-condensed';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -16,6 +16,7 @@ import { DialogoGlobal } from '@/components/dialogo';
 import { ControlVersion } from '@/components/version';
 import { COLUMN_WIDTH, useLayoutMode } from '@/lib/desktop';
 import { Colors } from '@/constants/theme';
+import { registrarVisita } from '@/lib/visitas';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,6 +26,17 @@ const TemaClaro = { ...DefaultTheme, colors: { ...DefaultTheme.colors, backgroun
 
 // La primera vez que se abre la app (sin sesión) se muestra la bienvenida.
 // En la web no: quien llega por un link o un buscador va directo a la agenda (o a lo que abrió).
+// Cada página que se abre, para las estadísticas anónimas del admin (ver lib/visitas.ts).
+// Espera a saber si hay sesión para contar el país del perfil cuando lo hay.
+function RegistroVisitas() {
+  const ruta = usePathname();
+  const { token, cargando } = useSesion();
+  useEffect(() => {
+    if (!cargando) registrarVisita(ruta, token);
+  }, [ruta, token, cargando]);
+  return null;
+}
+
 function Guardia() {
   const { cargando, usuario, introVista } = useSesion();
   const segmentos = useSegments();
@@ -80,6 +92,7 @@ export default function RootLayout() {
           <TemaNavegador oscuro={colorScheme === 'dark'} />
           <AnimatedSplashOverlay />
           <Guardia />
+          <RegistroVisitas />
           <Notificaciones />
           <Stack screenOptions={({ route }) => ({
             headerShown: false,
