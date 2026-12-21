@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { BotonAuth, Campo, EMAIL_VALIDO, Enlace, GrupoVidrio, MensajeError, PASSWORD_VALIDA, PantallaFormulario, TextoAuth } from '@/components/formulario';
+import { ConGoogle } from '@/components/con-google';
 import { FOTOS_INTRO } from '@/components/intro/escenas';
 import { useSesion } from '@/context/sesion';
 import { ApiError } from '@/lib/api';
@@ -61,6 +62,7 @@ export default function RegistroScreen() {
       {existe
         ? <BotonAuth variante="principal" texto={t('registro.irAEntrar')} onPress={irAEntrar} />
         : <BotonAuth variante="principal" texto={t('registro.crear')} onPress={crear} ocupado={ocupado} />}
+      <ConGoogle />
       <Enlace pregunta={t('registro.yaTienes')} accion={t('registro.entra')} onPress={() => router.replace('/auth/entrar')} />
     </PantallaFormulario>
   );

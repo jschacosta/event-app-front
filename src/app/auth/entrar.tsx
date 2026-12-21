@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 
 import { BotonAuth, Campo, EMAIL_VALIDO, Enlace, GrupoVidrio, MensajeError, PantallaFormulario, TextoAuth } from '@/components/formulario';
+import { ConGoogle } from '@/components/con-google';
 import { FOTOS_INTRO } from '@/components/intro/escenas';
 import { useSesion } from '@/context/sesion';
 import { ApiError } from '@/lib/api';
@@ -54,6 +55,7 @@ export default function EntrarScreen() {
       <Pressable onPress={() => router.push({ pathname: '/auth/olvide', params: { email } })} style={{ alignSelf: 'center' }} hitSlop={8}>
         <TextoAuth style={{ color: '#fff', fontWeight: '600' }}>{t('entrar.olvide')}</TextoAuth>
       </Pressable>
+      <ConGoogle />
       <Enlace pregunta={t('entrar.noTienes')} accion={t('entrar.creala')} onPress={() => router.replace('/auth')} />
     </PantallaFormulario>
   );
