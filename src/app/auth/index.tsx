@@ -13,8 +13,7 @@ import { Logo } from '@/components/logo';
 import { fuenteWeb } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useLayoutMode } from '@/lib/desktop';
-import { esCancelacion } from '@/lib/login';
-import { appleDisponible, googleDisponible } from '@/lib/login';
+import { appleDisponible, esCancelacion, googleDisponible } from '@/lib/login';
 import { avisar as avisarConHoja } from '@/lib/avisos';
 
 // Acceso rápido con un alias (solo contra un servidor de desarrollo): en Expo y en el APK de prueba.
@@ -24,7 +23,7 @@ function avisar(texto: string) {
   avisarConHoja('Bora', texto);
 }
 
-// Elegir cómo entrar: Apple, Google o correo.
+// Elegir cómo entrar: Apple (solo en la app), Google o correo.
 export default function MetodoScreen() {
   const { t } = useTranslation('auth');
   const insets = useSafeAreaInsets();
@@ -50,7 +49,8 @@ export default function MetodoScreen() {
   const opciones = (
     <>
       <Animated.View entering={FadeInDown.delay(150).duration(500)} style={{ gap: 12 }}>
-        <BotonAuth variante="apple" texto={t('metodo.apple')} onPress={apple} ocupado={ocupado === 'apple'} />
+        {/* En la web no se ofrece Apple: solo Google y correo. */}
+        {Platform.OS !== 'web' ? <BotonAuth variante="apple" texto={t('metodo.apple')} onPress={apple} ocupado={ocupado === 'apple'} /> : null}
         <BotonAuth variante="google" texto={t('metodo.google')} onPress={google} ocupado={ocupado === 'google'} />
         <BotonAuth variante="correo" texto={t('metodo.email')} onPress={() => router.push('/auth/registro')} />
         <MensajeError texto={error} />
