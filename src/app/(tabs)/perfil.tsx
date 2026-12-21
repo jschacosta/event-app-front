@@ -27,8 +27,8 @@ import type { Usuario } from '@/lib/api';
 import { cambiarApariencia, useApariencia, type Apariencia } from '@/lib/apariencia';
 import { cambiarIdioma, IDIOMAS_APP } from '@/lib/i18n';
 import { nombreInteres } from '@/lib/intereses';
-import { nombrePais } from '@/lib/paises';
-import { useCiudad } from '@/lib/ciudades';
+import { nombreIdioma, nombrePais } from '@/lib/paises';
+import { CIUDADES, useCiudad } from '@/lib/ciudades';
 import { CHAT_ACTIVO } from '@/lib/funciones';
 import { diaCorto, fechaSinAnio, hora } from '@/lib/fechas';
 import { usePlanes } from '@/lib/planes';
@@ -435,6 +435,7 @@ function Afiche({ usuario, alto, redondeo = 0, onAjustes, arriba = 0 }: {
 }) {
   const { t: tr } = useTranslation('auth');
   const nombre = usuario.nombreVisible || tr('perfil.sinNombre');
+  const [hoy] = useState(() => Math.floor(Date.now() / 864e5));
   return (
     <View style={[styles.afiche, { height: alto, borderRadius: redondeo }]}>
       {usuario.foto ? (
@@ -462,26 +463,35 @@ function Afiche({ usuario, alto, redondeo = 0, onAjustes, arriba = 0 }: {
         <View style={styles.lineaAfiche}>
           {usuario.pais ? <Text style={styles.datoAfiche}>{nombrePais(usuario.pais)}</Text> : null}
           {usuario.edad ? <Text style={styles.datoAfiche}>{tr('perfil.edad', { count: usuario.edad })}</Text> : null}
+          {/* La verificación de edad queda en pausa: solo se ve el sello de quien ya la hizo. */}
           {usuario.edadVerificada ? (
             <View style={styles.sello}>
               <Text style={styles.selloTexto}>{tr('verificacion.verificada', { ns: 'comun' })}</Text>
             </View>
-          ) : usuario.fechaNacimiento ? (
-            <Pressable onPress={() => router.push('/verificacion')} accessibilityRole="button" style={({ pressed }) => [styles.selloVacio, pressed && { opacity: 0.6 }]}>
-              <Text style={[styles.selloTexto, { color: '#FFFFFF' }]}>{tr('verificacion.empezarCorto', { ns: 'comun' })}</Text>
-            </Pressable>
           ) : null}
         </View>
+        {/* Se deja de ver cuando pasó la fecha de salida */}
+        {usuario.visitando && !(usuario.salida && dia(usuario.salida) < hoy) ? (
+          <View style={styles.lineaAfiche}>
+            <IconoBora nombre="pin" tamano={15} color="rgba(255,255,255,0.85)" />
+            <Text style={styles.datoAfiche}>{tr('perfil.deVisita', { ciudad: nombreCiudad(usuario.visitando) })}</Text>
+          </View>
+        ) : null}
       </View>
     </View>
   );
 }
 
+const nombreCiudad = (id: string) => {
+  const c = CIUDADES.find((x) => x.id === id);
+  return c ? c.corto ?? c.nombre : id;
+};
+
 // Días entre dos fechas sin hora (las de la estadía vienen en UTC).
 const dia = (iso: string) => Math.floor(new Date(iso).getTime() / 864e5);
 
 // La estadía en Rio como una barra: llegada a la izquierda, salida a la derecha y hoy marcado.
-function Estadia({ llegada, salida }: { llegada: string; salida: string }) {
+function Estadia({ llegada, salida, ciudad }: { llegada: string; salida: string; ciudad?: string | null }) {
   const t = useTheme();
   const { t: tr } = useTranslation('auth');
   const [hoy] = useState(() => Math.floor(Date.now() / 864e5));
@@ -494,7 +504,7 @@ function Estadia({ llegada, salida }: { llegada: string; salida: string }) {
   return (
     <View style={{ gap: 10 }}>
       <View style={styles.estadiaCabeza}>
-        <Texto v="cuerpoFuerte">{tr('perfil.enRio')}</Texto>
+        <Texto v="cuerpoFuerte">{tr('perfil.enCiudad', { ciudad: nombreCiudad(ciudad ?? 'rio') })}</Texto>
         <Texto v="detalle" style={{ fontWeight: '700', color: t.accentText }}>
           {antes ? tr('perfil.llegasEn', { count: desde - hoy }) : tr('perfil.diaDe', { n: hoy - desde + 1, total })}
         </Texto>
@@ -597,7 +607,7 @@ function SobreMi({ usuario }: { usuario: Usuario }) {
       {usuario.idiomas.length > 0 && (
         <Seccion titulo={tr('perfil.idiomas')}>
           <View style={styles.etiquetas}>
-            {usuario.idiomas.map((c) => <Etiqueta key={c} texto={tr(`idiomas.${c}`, { defaultValue: c.toUpperCase() })} />)}
+            {usuario.idiomas.map((c) => <Etiqueta key={c} texto={nombreIdioma(c)} />)}
           </View>
         </Seccion>
       )}
@@ -619,11 +629,11 @@ function ConCuenta({ usuario }: { usuario: Usuario }) {
   return (
     <View>
       <Animated.View entering={FadeIn.duration(350)}>
-        <Afiche usuario={usuario} alto={Math.round(Math.min(Math.max(height * 0.56, 380), 560))} arriba={insets.top} onAjustes={() => setAjustes(true)} />
+        <Afiche usuario={usuario} alto={Math.round(Math.min(Math.max(height * 0.4, 300), 400))} arriba={insets.top} onAjustes={() => setAjustes(true)} />
       </Animated.View>
       {/* Lo que no aplica (sin estadía, perfil completo) no deja huecos: esos componentes devuelven null. */}
       <Animated.View entering={entrada(1)} style={styles.cuerpo}>
-        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} /> : null}
+        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} ciudad={usuario.visitando} /> : null}
         <Acciones usuario={usuario} />
         <Cifras usuario={usuario} />
         <MisPlanes />
@@ -669,7 +679,7 @@ function ConCuentaEscritorio({ usuario }: { usuario: Usuario }) {
     <View style={styles.escritorio}>
       <ScrollView style={styles.columnaPase} contentContainerStyle={{ gap: 22, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <Afiche usuario={usuario} alto={440} redondeo={8} />
-        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} /> : null}
+        {usuario.llegada && usuario.salida ? <Estadia llegada={usuario.llegada} salida={usuario.salida} ciudad={usuario.visitando} /> : null}
         <Cifras usuario={usuario} />
         <Acciones usuario={usuario} />
       </ScrollView>
@@ -757,11 +767,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)',
   },
   aficheTexto: { paddingHorizontal: 20, paddingBottom: 20, gap: 8 },
-  nombre: { flexShrink: 1, fontFamily: FuenteTitulo.cursiva, fontSize: 54, lineHeight: 54, color: '#FFFFFF', paddingRight: 4, paddingTop: 4 },
+  nombre: { flexShrink: 1, fontFamily: FuenteTitulo.cursiva, fontSize: 46, lineHeight: 48, color: '#FFFFFF', paddingRight: 4, paddingTop: 4 },
   lineaAfiche: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   datoAfiche: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
   sello: { height: 24, paddingHorizontal: 8, borderRadius: 4, justifyContent: 'center', backgroundColor: '#FFC83D' },
-  selloVacio: { height: 24, paddingHorizontal: 8, borderRadius: 4, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
   selloTexto: { fontSize: 12, fontWeight: '800', color: '#1A1020' },
 
   // estadía, cifras y acciones

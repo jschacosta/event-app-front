@@ -20,6 +20,7 @@ import { usePlanes } from '@/lib/planes';
 import { CHAT_ACTIVO } from '@/lib/funciones';
 
 const VISIBLES = 5; // la entrada + 4 filas
+const MAS = 10; // filas que suma cada toque en "Ver más"
 const TALON = 88;
 const ALTO = 150;
 const MUESCA = 16;
@@ -143,12 +144,13 @@ export function MisPlanes() {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const planes = usePlanes();
-  const [todos, setTodos] = useState(false);
+  const [extra, setExtra] = useState(0);
   const [ahora] = useState(() => Date.now());
   // Todavía no se sabe (primera vez, sin nada guardado): no se muestra la sección vacía de golpe.
   if (planes === null) return null;
   const [primero, ...resto] = planes;
-  const filas = todos ? resto : resto.slice(0, VISIBLES - 1);
+  const filas = resto.slice(0, VISIBLES - 1 + extra);
+  const quedan = resto.length - filas.length;
   return (
     <View style={{ gap: 12 }}>
       <View style={styles.cabeza}>
@@ -161,10 +163,11 @@ export function MisPlanes() {
           {filas.length ? (
             <View>{filas.map((e, i) => <Fila key={e.id} evento={e} ahora={ahora} ultima={i === filas.length - 1} />)}</View>
           ) : null}
+          {/* Con muchos planes se abren de a 10, para que la pantalla no se vuelva interminable en el teléfono. */}
           {resto.length > VISIBLES - 1 ? (
-            <Pressable onPress={() => setTodos((v) => !v)} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [styles.verTodos, pressed && { opacity: 0.6 }]}>
+            <Pressable onPress={() => setExtra((v) => (quedan > 0 ? v + MAS : 0))} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [styles.verTodos, pressed && { opacity: 0.6 }]}>
               <Texto v="detalle" style={{ fontWeight: '700', color: t.accentText }}>
-                {todos ? tr('planes.verMenos') : tr('planes.verTodos', { count: planes.length })}
+                {quedan > 0 ? tr('planes.verMas', { count: Math.min(quedan, MAS) }) : tr('planes.verMenos')}
               </Texto>
             </Pressable>
           ) : null}

@@ -17,11 +17,19 @@ import { MaxContentWidth } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmar, mostrarError } from '@/lib/avisos';
+import { CIUDADES } from '@/lib/ciudades';
 import { fechaCorta } from '@/lib/fechas';
 import { INTERESES } from '@/lib/intereses';
 import { IDIOMAS, nombrePais as nombreDePais } from '@/lib/paises';
 
 const MAX_FOTOS = 6; // 1 de perfil + 5 de viajes
+
+// Hoy más (o menos) tantos días, para los límites de la llegada y la salida.
+function desdeHoy(dias: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d;
+}
 
 function hace(anios: number) {
   const d = new Date();
@@ -71,7 +79,12 @@ export default function EditarPerfilScreen() {
   const [subiendo, setSubiendo] = useState(false);
   const [subiendoPerfil, setSubiendoPerfil] = useState(false);
   const [porAjustar, setPorAjustar] = useState<ImagenElegida | null>(null);
-  const [ruedaAbierta, setRuedaAbierta] = useState(false);
+  // Qué fecha se está eligiendo con la rueda (nacimiento o la estadía del viaje)
+  const [rueda, setRueda] = useState<'nacimiento' | 'llegada' | 'salida' | null>(null);
+  const [visitando, setVisitando] = useState<string | null>(usuario?.visitando ?? null);
+  const [llegada, setLlegada] = useState<string | null>(usuario?.llegada?.slice(0, 10) ?? null);
+  const [salida, setSalida] = useState<string | null>(usuario?.salida?.slice(0, 10) ?? null);
+  const [eligiendoCiudad, setEligiendoCiudad] = useState(false);
 
   if (!usuario) return null;
   const fotos = usuario.fotos;
@@ -91,7 +104,11 @@ export default function EditarPerfilScreen() {
         paisesVisitados: visitados,
         idiomas,
         ...(pais ? { pais } : {}),
-        ...(nacimiento && !usuario.fechaNacimiento ? { fechaNacimiento: nacimiento } : {}),
+        ...(nacimiento && !usuario.edadVerificada ? { fechaNacimiento: nacimiento } : {}),
+        // Sin ciudad de viaje no queda estadía
+        visitando,
+        llegada: visitando ? llegada : null,
+        salida: visitando && llegada && salida && salida >= llegada ? salida : null,
         instagram: instagram.trim(),
       });
       cerrar();
@@ -158,6 +175,18 @@ export default function EditarPerfilScreen() {
     setIdiomas((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
 
   const mayorDeEdad = hace(18);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const ruedaValor = () =>
+    rueda === 'nacimiento' ? nacimiento ?? `${hace(25).getFullYear()}-01-01`
+      : rueda === 'llegada' ? llegada ?? iso(new Date())
+        : salida ?? llegada ?? iso(new Date());
+  const fijarRueda = (v: string) => {
+    if (rueda === 'nacimiento') setNacimiento(v);
+    else if (rueda === 'llegada') {
+      setLlegada(v);
+      if (salida && salida < v) setSalida(v);
+    } else if (rueda === 'salida') setSalida(v);
+  };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.grouped }} behavior="padding">
@@ -216,7 +245,7 @@ export default function EditarPerfilScreen() {
 
         <Grupo
           titulo={tr('editarPerfil.datos')}
-          pie={`${tr('editarPerfil.datosPie')} ${usuario.fechaNacimiento ? tr('editarPerfil.nacimientoBloqueado') : tr('editarPerfil.nacimientoUnaVez')}`}>
+          pie={tr('editarPerfil.datosPie')}>
           <CampoTexto etiqueta={tr('editarPerfil.nombre')} valor={nombre} onCambio={setNombre} placeholder={tr('editarPerfil.nombreEjemplo')} />
           <CampoTexto etiqueta={tr('editarPerfil.apellido')} valor={apellido} onCambio={setApellido} placeholder={tr('editarPerfil.apellidoEjemplo')} />
           <FilaInterruptor etiqueta={tr('editarPerfil.soloInicial')} valor={ocultarApellido} onCambio={setOcultarApellido} />
@@ -226,17 +255,32 @@ export default function EditarPerfilScreen() {
               <Texto secundario>{nombreDePais(pais)}</Texto>
             </View>
           ) : tr('comun.elegir')} onPress={() => setSelector('pais')} />
-          {usuario.fechaNacimiento ? (
-            // Se pone una sola vez: así nadie se cambia la edad según con quién habla.
+          {usuario.edadVerificada && usuario.fechaNacimiento ? (
+            // Verificada con documento: ya no se cambia.
             <Fila etiqueta={tr('editarPerfil.nacimiento')} valor={
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Texto secundario>{fechaCorta(usuario.fechaNacimiento)}</Texto>
-                <Icono nombre={usuario.edadVerificada ? 'checkmark.seal.fill' : 'lock.fill'} tamano={13} color={t.textSecondary} />
+                <Icono nombre="checkmark.seal.fill" tamano={13} color={t.textSecondary} />
               </View>
             } />
           ) : (
-            <Fila etiqueta={tr('editarPerfil.nacimiento')} valor={nacimiento ? fechaCorta(nacimiento) : tr('comun.elegir')} onPress={() => setRuedaAbierta(true)} />
+            <Fila etiqueta={tr('editarPerfil.nacimiento')} valor={nacimiento ? fechaCorta(nacimiento) : tr('comun.elegir')} onPress={() => setRueda('nacimiento')} />
           )}
+        </Grupo>
+
+        {/* La ciudad que está visitando y cuándo llega y se va: se ve en su perfil como "De visita en Rio". */}
+        <Grupo titulo={tr('editarPerfil.viaje')} pie={tr('editarPerfil.viajePie')}>
+          <Fila
+            etiqueta={tr('editarPerfil.visitando')}
+            valor={visitando ? CIUDADES.find((c) => c.id === visitando)?.nombre ?? visitando : tr('editarPerfil.noViajando')}
+            onPress={() => setEligiendoCiudad(true)}
+          />
+          {visitando ? (
+            <>
+              <Fila etiqueta={tr('editarPerfil.llegada')} valor={llegada ? fechaCorta(llegada) : tr('comun.elegir')} onPress={() => setRueda('llegada')} />
+              <Fila etiqueta={tr('editarPerfil.salida')} valor={salida ? fechaCorta(salida) : tr('comun.elegir')} onPress={() => setRueda('salida')} />
+            </>
+          ) : null}
         </Grupo>
 
         {/* La edad no se muestra en los chats: solo la ve quien creó un canal propio en el que estás. */}
@@ -277,23 +321,53 @@ export default function EditarPerfilScreen() {
 
       <AjustarFoto imagen={porAjustar} onListo={subirFotoPerfil} onCancelar={() => setPorAjustar(null)} />
 
-      {/* Fecha de nacimiento con nuestra rueda (la misma del onboarding). Se pone una sola vez. */}
-      <Modal visible={ruedaAbierta} transparent animationType="fade" onRequestClose={() => setRuedaAbierta(false)} statusBarTranslucent>
+      {/* Fechas con nuestra rueda (la misma del onboarding): nacimiento, llegada y salida del viaje. */}
+      <Modal visible={rueda !== null} transparent animationType="fade" onRequestClose={() => setRueda(null)} statusBarTranslucent>
         <View style={styles.veloRueda}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setRuedaAbierta(false)} accessibilityLabel={tr('comun.cancelar')} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setRueda(null)} accessibilityLabel={tr('comun.cancelar')} />
           <View style={[styles.hojaRueda, { backgroundColor: t.card, paddingBottom: insets.bottom + 16 }]}>
-            <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('editarPerfil.nacimiento')}</Texto>
-            <RuedaFecha
-              valor={nacimiento ?? `${hace(25).getFullYear()}-01-01`}
-              onCambio={setNacimiento}
-              minimo={hace(100)}
-              maximo={mayorDeEdad}
-            />
-            <Texto v="pie" secundario style={{ textAlign: 'center' }}>{tr('editarPerfil.nacimientoUnaVez')}</Texto>
-            <BotonPrincipal texto={tr('comun.listo')} onPress={() => {
-              if (!nacimiento) setNacimiento(`${hace(25).getFullYear()}-01-01`);
-              setRuedaAbierta(false);
-            }} />
+            {rueda ? (
+              <>
+                <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr(`editarPerfil.${rueda}`)}</Texto>
+                <RuedaFecha
+                  valor={ruedaValor()}
+                  onCambio={(v) => fijarRueda(v)}
+                  minimo={rueda === 'nacimiento' ? hace(100) : rueda === 'salida' && llegada ? new Date(`${llegada}T12:00:00`) : desdeHoy(-90)}
+                  maximo={rueda === 'nacimiento' ? mayorDeEdad : desdeHoy(400)}
+                />
+                <BotonPrincipal texto={tr('comun.listo')} onPress={() => {
+                  fijarRueda(ruedaValor());
+                  setRueda(null);
+                }} />
+              </>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Ciudad que está visitando: las ciudades de Bora, o ninguna */}
+      <Modal visible={eligiendoCiudad} transparent animationType="fade" onRequestClose={() => setEligiendoCiudad(false)} statusBarTranslucent>
+        <View style={styles.veloRueda}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEligiendoCiudad(false)} accessibilityLabel={tr('comun.cancelar')} />
+          <View style={[styles.hojaRueda, { backgroundColor: t.card, paddingBottom: insets.bottom + 16 }]}>
+            <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('editarPerfil.visitando')}</Texto>
+            <ScrollView style={{ maxHeight: 420 }}>
+              {[null, ...CIUDADES.map((c) => c.id)].map((id) => {
+                const activa = visitando === id;
+                return (
+                  <Pressable
+                    key={id ?? 'ninguna'}
+                    onPress={() => { setVisitando(id); setEligiendoCiudad(false); }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: activa }}
+                    style={({ pressed }) => [styles.opcionCiudad, { borderBottomColor: t.separator }, pressed && { opacity: 0.6 }]}>
+                    {id ? <Bandera codigo={CIUDADES.find((c) => c.id === id)!.pais} alto={14} /> : null}
+                    <Texto style={{ flex: 1 }} secundario={!id}>{id ? CIUDADES.find((c) => c.id === id)!.nombre : tr('editarPerfil.noViajando')}</Texto>
+                    {activa ? <Icono nombre="checkmark" tamano={16} color={t.accentText} peso="semibold" /> : null}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -334,4 +408,5 @@ const styles = StyleSheet.create({
   foto: { width: '31.8%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden' },
   agregar: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   pildoras: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 },
+  opcionCiudad: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, borderBottomWidth: StyleSheet.hairlineWidth },
 });

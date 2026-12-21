@@ -260,7 +260,11 @@
     "mostrarEdadPie": "Tu edad no aparece en los chats. Solo la ve quien creó un canal propio en el que estás, para saber quién entra a su grupo. Si la ocultas, nadie más que el equipo de Bora la verá.",
     "cambiarFoto": "Cambiar foto de perfil",
     "elegirFoto": "Elegir foto de perfil",
-    "desdeArchivos": "¿No ves tu foto? Elígela desde Archivos"
+    "desdeArchivos": "¿No ves tu foto? Elígela desde Archivos",
+    "viaje": "De viaje",
+    "viajePie": "La ciudad que estás visitando y tus fechas se ven en tu perfil.",
+    "visitando": "Estoy visitando",
+    "noViajando": "No estoy de viaje"
   },
   "ciudad": {
     "titulo": "¿Dónde estás?",
@@ -877,7 +881,9 @@
     "verTodos": "Ver todos ({{count}})",
     "verMenos": "Ver menos",
     "ahora": "Ahora",
-    "enDias": "En {{count}} días"
+    "enDias": "En {{count}} días",
+    "verMas_one": "Ver {{count}} más",
+    "verMas_other": "Ver {{count}} más"
   },
   "version": {
     "actualizando": "Actualizando Bora",

@@ -94,6 +94,23 @@ const IDIOMAS_DATOS: (Nombres & { codigo: string })[] = [
   { codigo: 'fr', es: 'Francés', en: 'French', pt: 'Francês', fr: 'Français', de: 'Französisch' },
   { codigo: 'de', es: 'Alemán', en: 'German', pt: 'Alemão', fr: 'Allemand', de: 'Deutsch' },
   { codigo: 'it', es: 'Italiano', en: 'Italian', pt: 'Italiano', fr: 'Italien', de: 'Italienisch' },
+  { codigo: 'nl', es: 'Neerlandés', en: 'Dutch', pt: 'Holandês', fr: 'Néerlandais', de: 'Niederländisch' },
+  { codigo: 'ca', es: 'Catalán', en: 'Catalan', pt: 'Catalão', fr: 'Catalan', de: 'Katalanisch' },
+  { codigo: 'sv', es: 'Sueco', en: 'Swedish', pt: 'Sueco', fr: 'Suédois', de: 'Schwedisch' },
+  { codigo: 'no', es: 'Noruego', en: 'Norwegian', pt: 'Norueguês', fr: 'Norvégien', de: 'Norwegisch' },
+  { codigo: 'da', es: 'Danés', en: 'Danish', pt: 'Dinamarquês', fr: 'Danois', de: 'Dänisch' },
+  { codigo: 'pl', es: 'Polaco', en: 'Polish', pt: 'Polonês', fr: 'Polonais', de: 'Polnisch' },
+  { codigo: 'ru', es: 'Ruso', en: 'Russian', pt: 'Russo', fr: 'Russe', de: 'Russisch' },
+  { codigo: 'uk', es: 'Ucraniano', en: 'Ukrainian', pt: 'Ucraniano', fr: 'Ukrainien', de: 'Ukrainisch' },
+  { codigo: 'el', es: 'Griego', en: 'Greek', pt: 'Grego', fr: 'Grec', de: 'Griechisch' },
+  { codigo: 'tr', es: 'Turco', en: 'Turkish', pt: 'Turco', fr: 'Turc', de: 'Türkisch' },
+  { codigo: 'he', es: 'Hebreo', en: 'Hebrew', pt: 'Hebraico', fr: 'Hébreu', de: 'Hebräisch' },
+  { codigo: 'ar', es: 'Árabe', en: 'Arabic', pt: 'Árabe', fr: 'Arabe', de: 'Arabisch' },
+  { codigo: 'hi', es: 'Hindi', en: 'Hindi', pt: 'Hindi', fr: 'Hindi', de: 'Hindi' },
+  { codigo: 'zh', es: 'Chino', en: 'Chinese', pt: 'Chinês', fr: 'Chinois', de: 'Chinesisch' },
+  { codigo: 'ja', es: 'Japonés', en: 'Japanese', pt: 'Japonês', fr: 'Japonais', de: 'Japanisch' },
+  { codigo: 'ko', es: 'Coreano', en: 'Korean', pt: 'Coreano', fr: 'Coréen', de: 'Koreanisch' },
+  { codigo: 'gn', es: 'Guaraní', en: 'Guarani', pt: 'Guarani', fr: 'Guarani', de: 'Guaraní' },
 ];
 export const IDIOMAS: Pais[] = IDIOMAS_DATOS.map(conNombre);
 export const nombreIdioma = (codigo: string) => IDIOMAS.find((i) => i.codigo === codigo)?.nombre ?? codigo;

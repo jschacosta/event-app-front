@@ -16,11 +16,10 @@ import { BotonPrincipal, BotonTexto, Grupo, Icono, Pildora, Texto, fuenteWeb } f
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { mostrarError } from '@/lib/avisos';
-import { nombrePais } from '@/lib/paises';
+import { IDIOMAS, nombrePais } from '@/lib/paises';
 
 type Paso = 'nombre' | 'foto' | 'edad' | 'pais' | 'fotos' | 'paises' | 'idiomas' | 'fin';
 const OBLIGATORIOS: Paso[] = ['nombre', 'foto', 'edad', 'pais'];
-const IDIOMAS_HABLADOS = ['es', 'en', 'pt', 'fr', 'de', 'it', 'nl', 'he', 'zh', 'ja'];
 const FOTOS_EXTRA = 3;
 
 function hace(anios: number) {
@@ -299,10 +298,10 @@ function Asistente() {
       <>
         <Encabezado titulo={tr('onboarding.idiomas.titulo')} texto={tr('onboarding.idiomas.texto')} opcional />
         <View style={s.pildoras}>
-          {IDIOMAS_HABLADOS.map((c) => (
+          {IDIOMAS.map(({ codigo: c, nombre }) => (
             <Pildora
               key={c}
-              texto={tr(`idiomas.${c}`)}
+              texto={nombre}
               activa={idiomas.includes(c)}
               onPress={() => setIdiomas((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
             />

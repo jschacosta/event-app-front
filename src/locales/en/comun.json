@@ -260,7 +260,11 @@
     "mostrarEdadPie": "Your age doesn’t appear in chats. Only the creator of a channel you’re in can see it, so they know who joins their group. If you hide it, only the Bora team will see it.",
     "cambiarFoto": "Change profile photo",
     "elegirFoto": "Choose profile photo",
-    "desdeArchivos": "Can’t find your photo? Pick it from Files"
+    "desdeArchivos": "Can’t find your photo? Pick it from Files",
+    "viaje": "Traveling",
+    "viajePie": "The city you are visiting and your dates show on your profile.",
+    "visitando": "Visiting",
+    "noViajando": "Not traveling"
   },
   "ciudad": {
     "titulo": "Where are you?",
@@ -877,7 +881,9 @@
     "verTodos": "See all ({{count}})",
     "verMenos": "See less",
     "ahora": "Now",
-    "enDias": "In {{count}} days"
+    "enDias": "In {{count}} days",
+    "verMas_one": "See {{count}} more",
+    "verMas_other": "See {{count}} more"
   },
   "version": {
     "actualizando": "Updating Bora",

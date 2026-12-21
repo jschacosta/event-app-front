@@ -14,6 +14,8 @@ export type Usuario = {
   // Si el creador de un canal propio puede ver su edad (por defecto sí)
   mostrarEdad?: boolean;
   fechaNacimiento: string | null;
+  // Ciudad de Bora que está visitando ahora (id de lib/ciudades), con su estadía
+  visitando?: string | null;
   llegada: string | null;
   salida: string | null;
   intereses: string[];
@@ -55,6 +57,7 @@ export type CambiosPerfil = Partial<{
   mostrarEdad: boolean;
   pais: string;
   fechaNacimiento: string;
+  visitando: string | null;
   llegada: string | null;
   salida: string | null;
   intereses: string[];
