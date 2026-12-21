@@ -4,11 +4,10 @@ import { Cargando } from '@/components/cargando';
 import { COLUMN_WIDTH, useLayoutMode } from '@/lib/desktop';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -482,6 +481,54 @@ function Afiche({ usuario, alto, redondeo = 0, onAjustes, arriba = 0 }: {
   );
 }
 
+// Teléfono: cabecera compacta, foto redonda chica junto al nombre; lo importante (planes, gustos) queda a la vista.
+function Cabecera({ usuario, arriba = 0, onAjustes }: { usuario: Usuario; arriba?: number; onAjustes: () => void }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation('auth');
+  const nombre = usuario.nombreVisible || tr('perfil.sinNombre');
+  const [hoy] = useState(() => Math.floor(Date.now() / 864e5));
+  const datos = [usuario.pais ? nombrePais(usuario.pais) : null, usuario.edad ? tr('perfil.edad', { count: usuario.edad }) : null].filter(Boolean).join(' · ');
+  return (
+    <View style={[styles.cabecera, { paddingTop: arriba + 16 }]}>
+      <View style={styles.avatar}>
+        {usuario.foto ? (
+          <Image source={{ uri: usuario.foto }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={250} />
+        ) : (
+          <LinearGradient colors={['#7A2DB8', '#3A1060']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.sinFoto]}>
+            <Text style={styles.inicialChica}>{nombre.charAt(0).toUpperCase()}</Text>
+          </LinearGradient>
+        )}
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={[styles.nombreChico, { color: t.text }]} numberOfLines={1}>{nombre}</Text>
+          {usuario.pais ? <Bandera codigo={usuario.pais} alto={16} /> : null}
+        </View>
+        {datos || usuario.edadVerificada ? (
+          <View style={[styles.lineaAfiche, { gap: 8 }]}>
+            {datos ? <Texto v="detalle" style={{ color: t.textSecondary }}>{datos}</Texto> : null}
+            {usuario.edadVerificada ? (
+              <View style={[styles.sello, { height: 20 }]}>
+                <Text style={[styles.selloTexto, { fontSize: 11 }]}>{tr('verificacion.verificada', { ns: 'comun' })}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+        {usuario.visitando && !(usuario.salida && dia(usuario.salida) < hoy) ? (
+          <View style={[styles.lineaAfiche, { gap: 4 }]}>
+            <IconoBora nombre="pin" tamano={14} color={t.accentText} />
+            <Texto v="detalle" style={{ color: t.accentText, fontWeight: '600' }}>{tr('perfil.deVisita', { ciudad: nombreCiudad(usuario.visitando) })}</Texto>
+          </View>
+        ) : null}
+      </View>
+      <Pressable onPress={onAjustes} accessibilityRole="button" accessibilityLabel={tr('perfil.ajustes')} hitSlop={8}
+        style={({ pressed }) => [styles.botonAjustes, { borderColor: t.separator }, pressed && { opacity: 0.6 }]}>
+        <IconoBora nombre="ajustes" tamano={20} color={t.text} />
+      </Pressable>
+    </View>
+  );
+}
+
 const nombreCiudad = (id: string) => {
   const c = CIUDADES.find((x) => x.id === id);
   return c ? c.corto ?? c.nombre : id;
@@ -615,21 +662,15 @@ function SobreMi({ usuario }: { usuario: Usuario }) {
   );
 }
 
-// Teléfono: el afiche ocupa la parte de arriba y debajo va todo lo demás.
+// Teléfono: cabecera compacta arriba y debajo todo lo demás.
 function ConCuenta({ usuario }: { usuario: Usuario }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const [ajustes, setAjustes] = useState(false);
-  // Sobre la foto, la hora y la batería van en blanco.
-  useFocusEffect(useCallback(() => {
-    setStatusBarStyle('light');
-    return () => setStatusBarStyle('auto');
-  }, []));
 
   return (
     <View>
       <Animated.View entering={FadeIn.duration(350)}>
-        <Afiche usuario={usuario} alto={Math.round(Math.min(Math.max(height * 0.4, 300), 400))} arriba={insets.top} onAjustes={() => setAjustes(true)} />
+        <Cabecera usuario={usuario} arriba={insets.top} onAjustes={() => setAjustes(true)} />
       </Animated.View>
       {/* Lo que no aplica (sin estadía, perfil completo) no deja huecos: esos componentes devuelven null. */}
       <Animated.View entering={entrada(1)} style={styles.cuerpo}>
@@ -770,6 +811,11 @@ const styles = StyleSheet.create({
   nombre: { flexShrink: 1, fontFamily: FuenteTitulo.cursiva, fontSize: 46, lineHeight: 48, color: '#FFFFFF', paddingRight: 4, paddingTop: 4 },
   lineaAfiche: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   datoAfiche: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingBottom: 4 },
+  avatar: { width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: '#160822' },
+  inicialChica: { fontFamily: FuenteTitulo.cursiva, fontSize: 36, lineHeight: 40, color: 'rgba(255,255,255,0.9)', paddingRight: 4 },
+  nombreChico: { flexShrink: 1, fontFamily: FuenteTitulo.cursiva, fontSize: 26, lineHeight: 30, paddingRight: 4, paddingTop: 2 },
+  botonAjustes: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, alignSelf: 'flex-start' },
   sello: { height: 24, paddingHorizontal: 8, borderRadius: 4, justifyContent: 'center', backgroundColor: '#FFC83D' },
   selloTexto: { fontSize: 12, fontWeight: '800', color: '#1A1020' },
 
