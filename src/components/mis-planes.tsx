@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { PortadaSinFoto } from '@/components/portada-sin-foto';
 import { FotoEvento } from '@/components/foto-evento';
 import { IconoBora } from '@/components/iconos-bora';
 import { Icono, Texto } from '@/components/ui';
@@ -73,6 +74,7 @@ function Entrada({ evento, ahora }: { evento: Evento; ahora: number }) {
         accessibilityLabel={`${evento.titulo}, ${semana} ${numero}, ${hora(evento.inicio)}, ${et.estado(evento)}`}
         style={({ pressed }) => [styles.entrada, pressed && { opacity: 0.85 }]}>
         <View style={[styles.afiche, { backgroundColor: t.backgroundElement }]}>
+          <PortadaSinFoto genero={evento.generos[0]} />
           {evento.imagen ? <FotoEvento url={evento.imagen} tamano="grande" style={StyleSheet.absoluteFill} transition={150} /> : null}
           <LinearGradient colors={['rgba(18,10,23,0)', 'rgba(18,10,23,0.9)']} locations={[0.25, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.aficheTexto}>

@@ -34,6 +34,7 @@ import { agregarAlCalendario } from '@/lib/agregar-calendario';
 import { FilaRecordatorio } from '@/components/recordatorio';
 import { diaCorto, diasDesdeHoy, hora, precioTexto, tituloDia } from '@/lib/fechas';
 import { colorEtiquetaGenero, nombreGenero } from '@/lib/generos';
+import { PortadaSinFoto } from '@/components/portada-sin-foto';
 import { FotoEvento } from '@/components/foto-evento';
 import { avisar } from '@/lib/avisos';
 import { CHAT_ACTIVO, GUIAS_ACTIVAS } from '@/lib/funciones';
@@ -207,6 +208,7 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}>
         {/* Afiche: foto con el título encima. */}
         <View style={[styles.afiche, { backgroundColor: t.backgroundElement, paddingTop: insets.top + 56 }]}>
+          <PortadaSinFoto genero={evento.generos[0]} />
           {evento.imagen ? <FotoEvento url={evento.imagen} tamano="grande" style={StyleSheet.absoluteFill} transition={120} /> : null}
           <LinearGradient colors={['rgba(18,10,23,0.35)', 'rgba(18,10,23,0)', 'rgba(18,10,23,0.92)']} locations={[0, 0.3, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.aficheTexto}>
