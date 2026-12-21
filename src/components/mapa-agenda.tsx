@@ -26,6 +26,21 @@ const COPA_CENTRO: [number, number, number, number] = [-43.205, -22.986, -43.172
 const dentro = (e: Evento, [w, s, e2, n]: [number, number, number, number]) => e.lng! >= w && e.lng! <= e2 && e.lat! >= s && e.lat! <= n;
 const conUbicacion = (e: Evento) => e.lat != null && e.lng != null;
 
+// Un pin por evento: las fechas de una misma serie (o el mismo evento publicado en dos
+// ticketeras, en el mismo lugar) se cuentan una vez, en su fecha más próxima, como en la lista.
+const sitio = (e: Evento) => `${e.lat!.toFixed(4)},${e.lng!.toFixed(4)}`;
+
+function unaVez(lista: Evento[]) {
+  const vistos = new Set<string>();
+  return lista.filter((e) => {
+    const lugar = `${e.titulo.trim().toLowerCase()}|${e.lat!.toFixed(3)},${e.lng!.toFixed(3)}`;
+    const claves = e.serie ? [e.serie, lugar] : [lugar];
+    if (claves.some((c) => vistos.has(c))) return false;
+    claves.forEach((c) => vistos.add(c));
+    return true;
+  });
+}
+
 export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero, barrio, posicion, onVerMapa, style }: {
   eventos: Evento[] | null;
   ahora: number;
@@ -48,10 +63,14 @@ export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero
     const base = (eventos ?? []).filter((e) => conUbicacion(e)
       && (!genero || e.generos.includes(genero)) && (!barrio || e.barrio === barrio)
       && new Date(e.fin).getTime() > ahora);
-    if (dia) return { visibles: base.filter((e) => claveDia(e.inicio) === dia || (dia === claveHoy() && enVivo(e, ahora))), rango: encabezadoDia(dia) };
-    const hoy = base.filter((e) => enVivo(e, ahora) || claveDia(e.inicio) === claveHoy());
+    if (dia) return { visibles: unaVez(base.filter((e) => claveDia(e.inicio) === dia || (dia === claveHoy() && enVivo(e, ahora)))), rango: encabezadoDia(dia) };
+    // Pasada la medianoche, "hoy" junta la fiesta que sigue en vivo con la de la noche siguiente
+    // en el mismo local: se muestra solo la que está pasando.
+    const enVivoAhora = base.filter((e) => enVivo(e, ahora));
+    const ocupados = new Set(enVivoAhora.map(sitio));
+    const hoy = unaVez([...enVivoAhora, ...base.filter((e) => !enVivo(e, ahora) && claveDia(e.inicio) === claveHoy() && !ocupados.has(sitio(e)))]);
     if (hoy.length) return { visibles: hoy, rango: tr('mapa.rangoHoy') };
-    return { visibles: base.filter((e) => new Date(e.inicio).getTime() < ahora + SEMANA_MS), rango: tr('mapa.rangoSemana') };
+    return { visibles: unaVez(base.filter((e) => new Date(e.inicio).getTime() < ahora + SEMANA_MS)), rango: tr('mapa.rangoSemana') };
   }, [eventos, dia, genero, barrio, ahora, tr]);
 
   // Copacabana–Centro, ampliado para que entren también los pines de fuera (Ipanema, Barra…).
