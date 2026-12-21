@@ -160,7 +160,15 @@
     "seRepite_other": "Se repete: {{count}} datas",
     "iniciaSesionOpinar": "Para contar como foi, votar ou comentar, entre ou crie sua conta. É grátis.",
     "botonEntrar": "Entrar",
-    "agregarCalendario": "Na agenda"
+    "agregarCalendario": "Na agenda",
+    "previaDonde": "Onde é o seu esquenta?",
+    "previaEjemplo": "Ex.: Bar Imaculada, Lapa",
+    "previaHora": "Horário (opcional)",
+    "sinHora": "Sem horário",
+    "publicarPrevia": "Publicar esquenta",
+    "previaPie": "Quem tem conta vê neste evento e pode chegar junto.",
+    "tuPrevia": "Seu esquenta",
+    "editarPrevia": "Editar"
   },
   "chat": {
     "titulo": "Canal",

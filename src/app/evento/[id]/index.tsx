@@ -16,11 +16,12 @@ import { LoQueHayQueSaber } from '@/components/lo-que-hay-que-saber';
 import { AvisoSinConexion } from '@/components/aviso-sin-conexion';
 import { HojaResponder, ListaHilos, LoQueDicen, pedirSesion, useOpiniones } from '@/components/opiniones';
 import { Caras, useYaAqui } from '@/components/ya-aqui';
+import { FormPrevia, ListaPrevias, MiPrevia } from '@/components/previas';
 import { IconoBora } from '@/components/iconos-bora';
 import { FuenteTitulo } from '@/constants/theme';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
-import { api, quiereAviso, type Evento } from '@/lib/api';
+import { api, quiereAviso, type Evento, type Previa } from '@/lib/api';
 import { actualizarEnListas, eventoConocido, guardarDetalle } from '@/lib/eventos-cache';
 import { cuandoVuelvaLaConexion } from '@/lib/conexion';
 import { cargarPlanes } from '@/lib/planes';
@@ -99,6 +100,7 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
   const [evento, setEvento] = useState<Evento | null>(() => guardado<{ evento: Evento }>(`/events/${id}`, token)?.evento ?? eventoConocido(id));
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [editandoPrevia, setEditandoPrevia] = useState(false);
   const [asistentes, setAsistentes] = useState<EstadoAsistencia | null>(null);
   const [pestana, setPestana] = useState<Pestana>('hilos');
   const [respondiendo, setRespondiendo] = useState(false);
@@ -140,7 +142,7 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
     if (evento?.recurrente) recargarOpiniones();
   }), [cargar, recargarOpiniones, evento?.recurrente]);
 
-  const marcar = async (estado: Estado | null, solo = evento?.miAsistencia?.solo ?? false) => {
+  const marcar = async (estado: Estado | null, solo = evento?.miAsistencia?.solo ?? false, previa?: Previa) => {
     if (!token) {
       pedirSesion(tr, 'voy', `/evento/${id}`);
       return;
@@ -148,9 +150,13 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
     setGuardando(true);
     try {
       const r = await api<Pick<Evento, 'asistencia' | 'miAsistencia'>>(`/events/${id}/asistencia`, {
-        metodo: 'POST', token, body: { estado, solo: estado ? solo : false },
+        metodo: 'POST', token, body: { estado, solo: estado ? solo : false, ...(previa ? { previa } : {}) },
       });
       setEvento((e) => (e ? { ...e, ...r } : e));
+      if (previa) {
+        setEditandoPrevia(false);
+        cargar(); // la lista de previas de la ficha
+      }
       actualizarEnListas(id, r); // el inicio y Canales muestran el cambio al volver, sin recargar
       cargarPlanes(true); // "Mis planes" en Perfil (y su copia sin señal)
       if (estado === 'voy') activarNotificaciones(token, { preguntar: true });
@@ -295,6 +301,13 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
               );
             })}
           </View>
+          {/* Previa: dónde y, si quiere, a qué hora. Con eso los demás pueden llegar aunque no haya chat. */}
+          {mio?.estado === 'previa' ? (
+            mio.previa && !editandoPrevia
+              ? <MiPrevia previa={mio.previa} onEditar={() => setEditandoPrevia(true)} />
+              : <FormPrevia key={mio.previa?.lugar ?? 'nueva'} previa={mio.previa ?? null} horaInicio={hora(evento.inicio)} guardando={guardando}
+                  onGuardar={(p) => marcar('previa', mio.solo, p)} />
+          ) : null}
           {mio ? (
             <Pressable onPress={() => marcar(mio.estado, !mio.solo)} accessibilityRole="checkbox" accessibilityState={{ checked: mio.solo }} style={styles.casilla}>
               <View style={[styles.cajita, mio.solo ? { backgroundColor: t.accent, borderColor: t.accent } : { borderColor: t.chevron }]}>
@@ -325,6 +338,8 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
             </View>
             {token && hayGente ? <Icono nombre="chevron.right" tamano={12} color={t.chevron} peso="bold" /> : null}
           </Pressable>
+
+          {evento.previas?.length ? <ListaPrevias previas={evento.previas} /> : null}
 
           {/* Lo de más abajo se monta al terminar la animación de entrada: la pantalla abre sin esperar a dibujarlo. */}
           {montarResto ? (

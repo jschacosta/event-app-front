@@ -160,7 +160,15 @@
     "seRepite_other": "Regelmäßig: {{count}} Termine",
     "iniciaSesionOpinar": "Um zu erzählen, wie es war, abzustimmen oder zu kommentieren, melde dich an oder erstelle ein Konto. Es ist kostenlos.",
     "botonEntrar": "Anmelden",
-    "agregarCalendario": "In den Kalender"
+    "agregarCalendario": "In den Kalender",
+    "previaDonde": "Wo ist dein Vorglühen?",
+    "previaEjemplo": "z. B. Bar Imaculada, Lapa",
+    "previaHora": "Uhrzeit (optional)",
+    "sinHora": "Ohne Uhrzeit",
+    "publicarPrevia": "Vorglühen teilen",
+    "previaPie": "Wer ein Konto hat, sieht es bei diesem Event und kann dazukommen.",
+    "tuPrevia": "Dein Vorglühen",
+    "editarPrevia": "Bearbeiten"
   },
   "chat": {
     "titulo": "Kanal",

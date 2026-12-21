@@ -160,7 +160,15 @@
     "seRepite_other": "Récurrent : {{count}} dates",
     "iniciaSesionOpinar": "Pour raconter comment c’était, voter ou commenter, connectez-vous ou créez un compte. C’est gratuit.",
     "botonEntrar": "Se connecter",
-    "agregarCalendario": "Au calendrier"
+    "agregarCalendario": "Au calendrier",
+    "previaDonde": "Où est votre before ?",
+    "previaEjemplo": "Ex. : Bar Imaculada, Lapa",
+    "previaHora": "Heure (facultatif)",
+    "sinHora": "Sans heure",
+    "publicarPrevia": "Publier le before",
+    "previaPie": "Les personnes avec un compte le voient sur cet événement et peuvent venir.",
+    "tuPrevia": "Votre before",
+    "editarPrevia": "Modifier"
   },
   "chat": {
     "titulo": "Canal",

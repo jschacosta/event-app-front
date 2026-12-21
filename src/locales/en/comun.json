@@ -160,7 +160,15 @@
     "seRepite_other": "Recurring: {{count}} dates",
     "iniciaSesionOpinar": "To share how it was, vote or comment, sign in or create an account. It's free.",
     "botonEntrar": "Sign in",
-    "agregarCalendario": "Add to calendar"
+    "agregarCalendario": "Add to calendar",
+    "previaDonde": "Where is your pre-party?",
+    "previaEjemplo": "E.g. Bar Imaculada, Lapa",
+    "previaHora": "Time (optional)",
+    "sinHora": "No time",
+    "publicarPrevia": "Share pre-party",
+    "previaPie": "People with an account see it on this event and can join.",
+    "tuPrevia": "Your pre-party",
+    "editarPrevia": "Edit"
   },
   "chat": {
     "titulo": "Channel",

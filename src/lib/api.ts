@@ -113,7 +113,7 @@ export type Gif = { url: string; preview: string; ancho: number; alto: number };
 // Aviso del sistema dentro del chat. `id` es el tópico o canal al que lleva (si corresponde).
 export type AvisoSistema = { tipo: 'unido' | 'topico' | 'canal'; nombre: string | null; icono: string | null; id?: string | null };
 // Persona que marcó asistencia a un evento.
-export type Asistente = Autor & { solo: boolean; aqui: boolean };
+export type Asistente = Autor & { solo: boolean; aqui: boolean; previa?: Previa | null };
 
 // Tópico de una sala (como los temas de un grupo de Telegram). "general" es el tópico General.
 export type Topico = { id: string; nombre: string | null; icono: string | null; color: number; cerrado: boolean; creadorId: string | null };
@@ -188,8 +188,13 @@ export type Evento = {
   aquiAbreEn?: string; // desde cuándo se puede marcar "Ya estoy aquí" (1 hora antes del inicio)
   asistencia?: ResumenAsistencia;
   destaque?: number; // solo en la lista: fiesta fija, nota del lugar en Google, si parece almuerzo o curso…
-  miAsistencia?: { estado: 'voy' | 'talvez' | 'previa'; solo: boolean; aqui?: boolean } | null;
+  miAsistencia?: { estado: 'voy' | 'talvez' | 'previa'; solo: boolean; aqui?: boolean; previa?: Previa | null } | null;
+  previas?: PreviaDeEvento[]; // solo en el detalle y con sesión
 };
+
+// Dónde (texto libre) y a qué hora ("HH:MM", opcional) hace alguien la previa de un evento.
+export type Previa = { lugar: string; hora: string | null };
+export type PreviaDeEvento = Previa & { autor: Autor; mia: boolean };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public codigo?: string, public datos?: Record<string, unknown>) {

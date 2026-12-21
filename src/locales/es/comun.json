@@ -160,7 +160,15 @@
     "seRepite_other": "Se repite: {{count}} fechas",
     "iniciaSesionOpinar": "Para contar cómo estuvo, votar o comentar, inicia sesión o crea tu cuenta. Es gratis.",
     "botonEntrar": "Iniciar sesión",
-    "agregarCalendario": "Al calendario"
+    "agregarCalendario": "Al calendario",
+    "previaDonde": "¿Dónde es tu previa?",
+    "previaEjemplo": "Ej.: Bar Imaculada, Lapa",
+    "previaHora": "Hora (opcional)",
+    "sinHora": "Sin hora",
+    "publicarPrevia": "Publicar previa",
+    "previaPie": "Quienes tienen cuenta la ven en este evento y pueden llegar.",
+    "tuPrevia": "Tu previa",
+    "editarPrevia": "Editar"
   },
   "chat": {
     "titulo": "Canal",
