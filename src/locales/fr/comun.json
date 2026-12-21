@@ -93,7 +93,9 @@
     "enVivoN_other": "{{count}} en direct",
     "abreCanal": "Canal ouvert à {{hora}}",
     "canalAbierto": "Canal ouvert",
-    "hastaCorto": "jusqu’à {{hora}}"
+    "hastaCorto": "jusqu’à {{hora}}",
+    "enVivoAhora": "En direct maintenant",
+    "hastaSolo": "jusqu’à"
   },
   "experiencias": {
     "titulo": "Sorties",

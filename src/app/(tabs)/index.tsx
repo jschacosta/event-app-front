@@ -36,11 +36,18 @@ import { CHAT_ACTIVO } from '@/lib/funciones';
 import { COLUMN_WIDTH, FADE_MS, MOVE_MS, PANEL_WIDTH, openEvent, transition, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
 import { EventDetail } from '@/app/evento/[id]/index';
 import { MapaAgenda } from '@/components/mapa-agenda';
+import { EnVivoDestacado } from '@/components/en-vivo-destacado';
 
 // Agenda de Bora, armada como un line-up: el número del día va grande en su propia columna,
 // con una línea que une los eventos de ese día, y cada fila dice qué, a qué hora, dónde, cuánto y quién va.
 // Arriba: ciudad, tus tarjetas de géneros, las fechas y una tira con TODO lo que está en vivo ahora.
 const POR_DIA = 6;
+// En la web los filtros quedan fijos arriba al bajar.
+const pegados = Platform.OS === 'web';
+// Filas especiales de la lista (los filtros y lo que va entre los filtros y los días).
+const FILTROS = { clave: '__filtros' } as const;
+const ESTADO = { clave: '__estado' } as const;
+const ALTO_FILA_VIVO = 440;
 // Mapa y "Cerca de mí": en el teléfono y en la web (ahí con maplibre-gl y la ubicación del navegador).
 const CON_MAPA = true;
 
@@ -270,7 +277,7 @@ function Agenda() {
   }, []);
   const [calendario, setCalendario] = useState(false);
   const { onScroll, medirBuscador, compacto, arriba } = useDesplazamiento();
-  const lista = useRef<FlatList<Seccion>>(null);
+  const lista = useRef<FlatList<Seccion | typeof FILTROS | typeof ESTADO>>(null);
   const subir = useCallback(() => lista.current?.scrollToOffset({ offset: 0, animated: true }), []);
   const desplazada = useRef(false);
   const sinSenal = useSinConexion();
@@ -412,6 +419,8 @@ function Agenda() {
     pathname: '/mapa',
     params: { ...(dia ? { dia } : {}), ...(genero ? { genero } : {}), ...(barrio ? { barrio } : {}) },
   }), [dia, genero, barrio]);
+  // En el computador, si hay algo en vivo, va en grande a la izquierda del mapa.
+  const conBloqueVivo = conMapaArriba && !buscando && enVivo.length > 0;
   const nada = mostrarSecciones && enVivo.length === 0 && secciones.length === 0 && !generoPendiente;
 
   const refrescar = async () => {
@@ -420,10 +429,89 @@ function Agenda() {
     setRefrescando(false);
   };
 
+  // En la web, buscador, géneros y fechas quedan fijos arriba al bajar (van como primera fila
+  // "pegada" de la lista); en el teléfono siguen en el encabezado y al bajar aparece el compacto.
+  const filtros = (
+    <View style={[pegados && styles.pegados, pegados && { backgroundColor: t.background }]}>
+      <View style={styles.margen}>
+        <BarraBusqueda valor={consulta} onCambio={setConsulta} placeholder={tr('agenda.buscar')} />
+      </View>
+
+      <View style={{ marginTop: 12 }}>
+        <FilaGeneros generos={generosDisponibles} elegido={generoElegido} onCambio={setGenero} />
+      </View>
+      {!buscando && (
+        <View style={{ marginTop: 10 }} onLayout={medirBuscador}>
+          <TiraFechas valor={dia} onCambio={setDia} diasConEventos={diasConEventos} onCalendario={() => setCalendario(true)} />
+        </View>
+      )}
+    </View>
+  );
+  const estado = (
+    <>
+      {buscando ? null : <AvisoComoEstuvo token={token} />}
+      {error && sinSenal ? (
+        <View style={styles.vacio}><VacioSinConexion /></View>
+      ) : error ? (
+        <View style={styles.vacio}>
+          <Texto secundario style={{ textAlign: 'center' }}>{error}</Texto>
+          <BotonTexto texto={tr('comun.reintentar')} onPress={cargar} />
+        </View>
+      ) : eventos === null || diaPendiente ? (
+        <EsqueletoAgenda />
+      ) : buscando ? (
+        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.margen}>
+          <Texto v="pie" secundario style={styles.cuenta}>{tr('agenda.resultados', { count: resultados.length })}</Texto>
+          {resultados.length === 0 && esperandoServidor ? (
+            <View style={styles.cargandoMas}><Cargando chico /></View>
+          ) : resultados.length === 0 ? (
+            <View style={styles.vacio}>
+              <IconoVacio nombre="magnifyingglass" />
+              <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('agenda.sinResultados', { q: consulta.trim() })}</Texto>
+              <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('agenda.sinResultadosAyuda')}</Texto>
+            </View>
+          ) : (
+            <View style={{ marginHorizontal: -16 }}>
+              {resultados.map((g) => (
+                <FilaLineup key={g.evento.id} evento={g.evento} repeticiones={g.repeticiones} conDia />
+              ))}
+            </View>
+          )}
+        </Animated.View>
+      ) : eventos.length === 0 ? (
+        <View style={styles.vacio}>
+          <IconoVacio nombre="calendar" />
+          <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('agenda.ciudadVacia', { ciudad: ciudad.nombre })}</Texto>
+          <BotonTexto texto={tr('ciudad.cambiar')} onPress={() => router.push('/ciudad')} />
+        </View>
+      ) : nada ? (
+        <View style={styles.vacio}>
+          <Texto secundario style={{ textAlign: 'center' }}>
+            {barrio ? tr('barrio.sinEventos', { barrio }) : genero ? tr('agenda.sinEventosGenero', { genero: nombreGenero(genero) }) : tr('agenda.sinEventos')}
+          </Texto>
+          {dia ? <BotonTexto texto={tr('agenda.verTodasFechas')} onPress={() => setDia(null)} />
+            : barrio ? <BotonTexto texto={tr('barrio.todos')} onPress={() => setBarrio(null)} />
+            : genero ? <BotonTexto texto={tr('agenda.verTodosTipos')} onPress={() => setGenero(null)} /> : null}
+        </View>
+      ) : enVivo.length && !conBloqueVivo ? (
+        <View style={{ marginTop: 20 }}>
+          <View style={styles.cabezaAhora}>
+            <Texto v="seccion">{tr('agenda.ahora')}</Texto>
+            <View style={[styles.puntoVivo, { backgroundColor: t.sun }]} />
+            <Texto v="pie" style={{ fontWeight: '700' }}>{tr('agenda.enVivoN', { count: enVivo.length })}</Texto>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiraAhora}>
+            {enVivo.map((e) => <TarjetaAhora key={e.id} evento={e} />)}
+          </ScrollView>
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
     <View style={[styles.pantalla, { backgroundColor: t.background }]}>
       <EncabezadoCompacto
-        visible={compacto}
+        visible={compacto && !pegados}
         titulo={ciudad.nombre}
         alTocarTitulo={() => router.push('/ciudad')}
         etiquetaTitulo={tr('ciudad.cambiar')}
@@ -431,9 +519,10 @@ function Agenda() {
       />
       <Animated.FlatList
         ref={lista}
-        data={mostrarSecciones ? secciones : []}
+        data={pegados ? [FILTROS, ESTADO, ...(mostrarSecciones ? secciones : [])] : mostrarSecciones ? secciones : []}
         keyExtractor={(sec) => sec.clave}
-        renderItem={({ item: sec }) => <Dia seccion={sec} onVerTodos={verDia} posicion={posicion} />}
+        renderItem={({ item: sec }) => sec === FILTROS ? filtros : sec === ESTADO ? estado : <Dia seccion={sec as Seccion} onVerTodos={verDia} posicion={posicion} />}
+        stickyHeaderIndices={pegados ? [1] : undefined}
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -467,82 +556,17 @@ function Agenda() {
               {CON_MAPA ? <BotonMapa onPress={verMapa} /> : null}
             </View>
           </View>
-          {conMapaArriba ? (
+          {conBloqueVivo ? (
+            <View style={styles.filaVivo}>
+              <EnVivoDestacado eventos={enVivo} alto={ALTO_FILA_VIVO} />
+              <MapaAgenda eventos={eventos} ahora={ahora} dia={dia} genero={genero} barrio={barrio} posicion={posicion} onVerMapa={verMapa} style={styles.mapaAlLado} />
+            </View>
+          ) : conMapaArriba ? (
             <MapaAgenda eventos={eventos} ahora={ahora} dia={dia} genero={genero} barrio={barrio} posicion={posicion} onVerMapa={verMapa} />
           ) : null}
           <View style={styles.margen}><AvisoSinConexion desde={horaDeLista(ciudad.id)} style={{ marginBottom: 10 }} /></View>
 
-          {/* El buscador siempre a la vista; al bajar pasa al encabezado compacto */}
-          <View style={styles.margen}>
-            <BarraBusqueda valor={consulta} onCambio={setConsulta} placeholder={tr('agenda.buscar')} />
-          </View>
-
-          {buscando ? null : <AvisoComoEstuvo token={token} />}
-
-          <View style={{ marginTop: 12 }}>
-            <FilaGeneros generos={generosDisponibles} elegido={generoElegido} onCambio={setGenero} />
-          </View>
-          {!buscando && (
-            <View style={{ marginTop: 10 }} onLayout={medirBuscador}>
-              <TiraFechas valor={dia} onCambio={setDia} diasConEventos={diasConEventos} onCalendario={() => setCalendario(true)} />
-            </View>
-          )}
-
-          {error && sinSenal ? (
-            <View style={styles.vacio}><VacioSinConexion /></View>
-          ) : error ? (
-            <View style={styles.vacio}>
-              <Texto secundario style={{ textAlign: 'center' }}>{error}</Texto>
-              <BotonTexto texto={tr('comun.reintentar')} onPress={cargar} />
-            </View>
-          ) : eventos === null || diaPendiente ? (
-            <EsqueletoAgenda />
-          ) : buscando ? (
-            <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.margen}>
-              <Texto v="pie" secundario style={styles.cuenta}>{tr('agenda.resultados', { count: resultados.length })}</Texto>
-              {resultados.length === 0 && esperandoServidor ? (
-                <View style={styles.cargandoMas}><Cargando chico /></View>
-              ) : resultados.length === 0 ? (
-                <View style={styles.vacio}>
-                  <IconoVacio nombre="magnifyingglass" />
-                  <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('agenda.sinResultados', { q: consulta.trim() })}</Texto>
-                  <Texto v="detalle" secundario style={{ textAlign: 'center' }}>{tr('agenda.sinResultadosAyuda')}</Texto>
-                </View>
-              ) : (
-                <View style={{ marginHorizontal: -16 }}>
-                  {resultados.map((g) => (
-                    <FilaLineup key={g.evento.id} evento={g.evento} repeticiones={g.repeticiones} conDia />
-                  ))}
-                </View>
-              )}
-            </Animated.View>
-          ) : eventos.length === 0 ? (
-            <View style={styles.vacio}>
-              <IconoVacio nombre="calendar" />
-              <Texto v="cuerpoFuerte" style={{ textAlign: 'center' }}>{tr('agenda.ciudadVacia', { ciudad: ciudad.nombre })}</Texto>
-              <BotonTexto texto={tr('ciudad.cambiar')} onPress={() => router.push('/ciudad')} />
-            </View>
-          ) : nada ? (
-            <View style={styles.vacio}>
-              <Texto secundario style={{ textAlign: 'center' }}>
-                {barrio ? tr('barrio.sinEventos', { barrio }) : genero ? tr('agenda.sinEventosGenero', { genero: nombreGenero(genero) }) : tr('agenda.sinEventos')}
-              </Texto>
-              {dia ? <BotonTexto texto={tr('agenda.verTodasFechas')} onPress={() => setDia(null)} />
-                : barrio ? <BotonTexto texto={tr('barrio.todos')} onPress={() => setBarrio(null)} />
-                : genero ? <BotonTexto texto={tr('agenda.verTodosTipos')} onPress={() => setGenero(null)} /> : null}
-            </View>
-          ) : enVivo.length ? (
-            <View style={{ marginTop: 20 }}>
-              <View style={styles.cabezaAhora}>
-                <Texto v="seccion">{tr('agenda.ahora')}</Texto>
-                <View style={[styles.puntoVivo, { backgroundColor: t.sun }]} />
-                <Texto v="pie" style={{ fontWeight: '700' }}>{tr('agenda.enVivoN', { count: enVivo.length })}</Texto>
-              </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiraAhora}>
-                {enVivo.map((e) => <TarjetaAhora key={e.id} evento={e} />)}
-              </ScrollView>
-            </View>
-          ) : null}
+          {pegados ? null : <>{filtros}{estado}</>}
         </View>}
       />
       <BotonArriba visible={arriba} onPress={subir} />
@@ -580,6 +604,9 @@ const styles = StyleSheet.create({
   acciones: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   distancia: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   margen: { paddingHorizontal: 16, marginTop: 10 },
+  pegados: { paddingBottom: 10, zIndex: 2 },
+  filaVivo: { flexDirection: 'row', gap: 12, height: ALTO_FILA_VIVO, marginHorizontal: 16, marginTop: 14 },
+  mapaAlLado: { flex: 1, height: ALTO_FILA_VIVO, marginHorizontal: 0, marginTop: 0, borderRadius: 10 },
   cabezaAhora: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, marginBottom: 8 },
   puntoVivo: { width: 7, height: 7, borderRadius: 4, marginLeft: 4 },
   tiraAhora: { paddingHorizontal: 16, gap: 8 },

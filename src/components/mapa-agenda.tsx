@@ -6,7 +6,7 @@
 // La rueda del mouse sigue bajando la página; para acercar están los botones + y −.
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { BotonControlMapa, enVivo, useCuando } from '@/components/map-desktop';
 import { IconoBora } from '@/components/iconos-bora';
@@ -25,7 +25,7 @@ const COPA_CENTRO: [number, number, number, number] = [-43.205, -22.986, -43.172
 const dentro = (e: Evento, [w, s, e2, n]: [number, number, number, number]) => e.lng! >= w && e.lng! <= e2 && e.lat! >= s && e.lat! <= n;
 const conUbicacion = (e: Evento) => e.lat != null && e.lng != null;
 
-export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero, barrio, posicion, onVerMapa }: {
+export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero, barrio, posicion, onVerMapa, style }: {
   eventos: Evento[] | null;
   ahora: number;
   dia: string | null;
@@ -33,6 +33,8 @@ export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero
   barrio: string | null;
   posicion: Posicion | null;
   onVerMapa: () => void;
+  // Al lado del bloque "En vivo ahora" el mapa ocupa lo que queda y toma la altura de la fila.
+  style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -67,10 +69,10 @@ export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero
     return e ? { arriba: cuando(e, ahora), titulo: e.titulo, abajo: e.lugar ?? e.barrio ?? '' } : null;
   }, [porId, cuando, ahora]);
 
-  if (!eventos) return <View style={[styles.caja, { backgroundColor: t.backgroundElement }]} />;
+  if (!eventos) return <View style={[styles.caja, { backgroundColor: t.backgroundElement }, style]} />;
 
   return (
-    <View style={[styles.caja, { backgroundColor: t.backgroundElement, borderColor: t.outline }]}>
+    <View style={[styles.caja, { backgroundColor: t.backgroundElement, borderColor: t.outline }, style]}>
       {visibles.length ? (
         <MapaEventos
           ref={mapa}

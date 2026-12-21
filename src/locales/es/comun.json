@@ -93,7 +93,9 @@
     "enVivoN_other": "{{count}} en vivo",
     "abreCanal": "Canal abre {{hora}}",
     "canalAbierto": "Canal abierto",
-    "hastaCorto": "hasta {{hora}}"
+    "hastaCorto": "hasta {{hora}}",
+    "enVivoAhora": "En vivo ahora",
+    "hastaSolo": "hasta"
   },
   "experiencias": {
     "titulo": "Experiencias",
