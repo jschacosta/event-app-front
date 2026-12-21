@@ -263,7 +263,7 @@
     "paisesVisitados": "Countries Visited",
     "nacimientoUnaVez": "Your date of birth can only be set once.",
     "nacimientoBloqueado": "Your date of birth can't be changed.",
-    "instagramPie": "Optional. People you talk to in channels will be able to open your Instagram profile.",
+    "instagramPie": "Optional. It only shows if you turn on “Show my Instagram”: it appears on your profile and in the list of who is going.",
     "mostrarEdad": "Show my age to channel creators",
     "mostrarEdadPie": "Your age doesn’t appear in chats. Only the creator of a channel you’re in can see it, so they know who joins their group. If you hide it, only the Bora team will see it.",
     "cambiarFoto": "Change profile photo",
@@ -272,7 +272,10 @@
     "viaje": "Traveling",
     "viajePie": "The city you are visiting and your dates show on your profile.",
     "visitando": "Visiting",
-    "noViajando": "Not traveling"
+    "noViajando": "Not traveling",
+    "edadPublica": "Show my age",
+    "edadPublicaPie": "If you turn it on, your age shows on your profile and in the list of who is going to each event. If not, no one sees it.",
+    "instagramPublico": "Show my Instagram"
   },
   "ciudad": {
     "titulo": "Where are you?",

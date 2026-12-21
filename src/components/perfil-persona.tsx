@@ -163,11 +163,12 @@ export function PerfilPersona({ autor, edad, token, onCerrar, onBloquear, onRepo
                     <Texto v="pie" style={{ fontWeight: '700', color: t.accentSoftText }}>{tr('verificacion.verificada')}</Texto>
                   </View>
                 ) : null}
-                {autor.instagram ? (
-                  <Pressable onPress={() => Linking.openURL(`https://www.instagram.com/${autor.instagram}/`).catch(() => {})}
+                {/* Solo llega del servidor si la persona eligió mostrarlo */}
+                {p?.instagram ? (
+                  <Pressable onPress={() => Linking.openURL(`https://www.instagram.com/${p.instagram}/`).catch(() => {})}
                     style={({ pressed }) => [styles.insignia, { backgroundColor: t.backgroundElement }, pressed && { opacity: 0.6 }]}>
                     <Icono nombre="camera" tamano={13} color={t.text} />
-                    <Texto v="pie" style={{ fontWeight: '700' }}>@{autor.instagram}</Texto>
+                    <Texto v="pie" style={{ fontWeight: '700' }}>@{p.instagram}</Texto>
                   </Pressable>
                 ) : null}
                 {desde ? (

@@ -263,7 +263,7 @@
     "paisesVisitados": "Países visitados",
     "nacimientoUnaVez": "A data de nascimento só pode ser definida uma vez.",
     "nacimientoBloqueado": "A data de nascimento não pode ser alterada.",
-    "instagramPie": "Opcional. Quem conversar com você nos canais poderá abrir seu perfil do Instagram.",
+    "instagramPie": "Opcional. Só aparece se você ativar “Mostrar meu Instagram”: no seu perfil e na lista de quem vai.",
     "mostrarEdad": "Mostrar minha idade para quem cria um canal",
     "mostrarEdadPie": "Sua idade não aparece nos chats. Só quem criou um canal em que você está pode vê-la, para saber quem entra no grupo. Se você ocultar, só a equipe da Bora verá.",
     "cambiarFoto": "Trocar foto de perfil",
@@ -272,7 +272,10 @@
     "viaje": "Viagem",
     "viajePie": "A cidade que você está visitando e suas datas aparecem no seu perfil.",
     "visitando": "Estou visitando",
-    "noViajando": "Não estou viajando"
+    "noViajando": "Não estou viajando",
+    "edadPublica": "Mostrar minha idade",
+    "edadPublicaPie": "Se você ativar, sua idade aparece no seu perfil e na lista de quem vai a cada evento. Se não, ninguém vê.",
+    "instagramPublico": "Mostrar meu Instagram"
   },
   "ciudad": {
     "titulo": "Onde você está?",

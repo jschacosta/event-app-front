@@ -13,6 +13,8 @@ export type Usuario = {
   edad: number | null;
   // Si el creador de un canal propio puede ver su edad (por defecto sí)
   mostrarEdad?: boolean;
+  edadPublica?: boolean;
+  instagramPublico?: boolean;
   fechaNacimiento: string | null;
   // Ciudad de Bora que está visitando ahora (id de lib/ciudades), con su estadía
   visitando?: string | null;
@@ -55,6 +57,8 @@ export type CambiosPerfil = Partial<{
   apellido: string;
   ocultarApellido: boolean;
   mostrarEdad: boolean;
+  edadPublica: boolean;
+  instagramPublico: boolean;
   pais: string;
   fechaNacimiento: string;
   visitando: string | null;
@@ -113,7 +117,8 @@ export type Gif = { url: string; preview: string; ancho: number; alto: number };
 // Aviso del sistema dentro del chat. `id` es el tópico o canal al que lleva (si corresponde).
 export type AvisoSistema = { tipo: 'unido' | 'topico' | 'canal'; nombre: string | null; icono: string | null; id?: string | null };
 // Persona que marcó asistencia a un evento.
-export type Asistente = Autor & { solo: boolean; aqui: boolean; previa?: Previa | null };
+// Edad e Instagram llegan solo si la persona eligió mostrarlos.
+export type Asistente = Autor & { solo: boolean; aqui: boolean; previa?: Previa | null; idiomas?: string[] };
 
 // Tópico de una sala (como los temas de un grupo de Telegram). "general" es el tópico General.
 export type Topico = { id: string; nombre: string | null; icono: string | null; color: number; cerrado: boolean; creadorId: string | null };

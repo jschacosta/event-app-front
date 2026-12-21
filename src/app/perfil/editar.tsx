@@ -68,6 +68,8 @@ export default function EditarPerfilScreen() {
   const [apellido, setApellido] = useState(usuario?.apellido ?? '');
   const [ocultarApellido, setOcultarApellido] = useState(usuario?.ocultarApellido ?? true);
   const [mostrarEdad, setMostrarEdad] = useState(usuario?.mostrarEdad ?? true);
+  const [edadPublica, setEdadPublica] = useState(usuario?.edadPublica ?? false);
+  const [instagramPublico, setInstagramPublico] = useState(usuario?.instagramPublico ?? false);
   const [pais, setPais] = useState<string | null>(usuario?.pais ?? null);
   const [nacimiento, setNacimiento] = useState<string | null>(usuario?.fechaNacimiento ?? null);
   const [intereses, setIntereses] = useState<string[]>(usuario?.intereses ?? []);
@@ -100,6 +102,8 @@ export default function EditarPerfilScreen() {
         apellido: apellido.trim(),
         ocultarApellido,
         mostrarEdad,
+        edadPublica,
+        instagramPublico,
         intereses,
         paisesVisitados: visitados,
         idiomas,
@@ -283,13 +287,18 @@ export default function EditarPerfilScreen() {
           ) : null}
         </Grupo>
 
-        {/* La edad no se muestra en los chats: solo la ve quien creó un canal propio en el que estás. */}
+        {/* Edad: apagada por defecto. Si la enciende, se ve en su perfil y en la lista de quién va. */}
+        <Grupo pie={tr('editarPerfil.edadPublicaPie')}>
+          <FilaInterruptor etiqueta={tr('editarPerfil.edadPublica')} valor={edadPublica} onCambio={setEdadPublica} />
+        </Grupo>
+        {/* Aparte: quien creó un canal propio en el que estás. */}
         <Grupo pie={tr('editarPerfil.mostrarEdadPie')}>
           <FilaInterruptor etiqueta={tr('editarPerfil.mostrarEdad')} valor={mostrarEdad} onCambio={setMostrarEdad} />
         </Grupo>
 
         <Grupo titulo="Instagram" pie={tr('editarPerfil.instagramPie')}>
           <CampoTexto etiqueta="Instagram" valor={instagram} onCambio={setInstagram} placeholder="@usuario" sinMayusculas />
+          <FilaInterruptor etiqueta={tr('editarPerfil.instagramPublico')} valor={instagramPublico} onCambio={setInstagramPublico} />
         </Grupo>
 
         <Grupo titulo={tr('editarPerfil.idiomas')}>

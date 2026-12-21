@@ -3,7 +3,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { BotonTexto, Icono, Texto, fuenteWeb } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { api, type Asistente, type Autor } from '@/lib/api';
+import { nombreIdioma } from '@/lib/paises';
 
 export type EstadoAsistencia = 'voy' | 'talvez' | 'previa';
 type Lista = Record<EstadoAsistencia, Asistente[]>;
@@ -94,6 +95,7 @@ export function HojaAsistentes({ visible, eventoId, inicial = 'voy', onCerrar, o
                       {p.pais ? <Bandera codigo={p.pais} alto={11} /> : null}
                       {p.edadVerificada ? <Icono nombre="checkmark.seal.fill" tamano={12} color={t.textSecondary} /> : null}
                     </View>
+                    <Detalles persona={p} />
                     <View style={styles.linea}>
                       {p.aqui ? <Etiqueta texto={tr('aqui.sello')} icono="location.fill" /> : null}
                       {p.solo ? <Etiqueta texto={tr('asistentes.solo')} icono="person" /> : null}
@@ -106,6 +108,24 @@ export function HojaAsistentes({ visible, eventoId, inicial = 'voy', onCerrar, o
         )}
       </View>
     </Modal>
+  );
+}
+
+// Edad e Instagram solo llegan si la persona eligió mostrarlos; los idiomas, siempre.
+function Detalles({ persona: p }: { persona: Asistente }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation('auth');
+  const texto = [p.edad ? tr('perfil.edad', { count: p.edad }) : null, (p.idiomas ?? []).map(nombreIdioma).join(', ') || null].filter(Boolean).join(' · ');
+  if (!texto && !p.instagram) return null;
+  return (
+    <View style={[styles.linea, { flexWrap: 'wrap' }]}>
+      {texto ? <Text style={[styles.etiquetaTexto, { color: t.textSecondary, fontSize: 13 }]} numberOfLines={1}>{texto}</Text> : null}
+      {p.instagram ? (
+        <Pressable onPress={() => Linking.openURL(`https://www.instagram.com/${p.instagram}/`).catch(() => {})} hitSlop={6} accessibilityRole="link">
+          <Text style={[styles.etiquetaTexto, { color: t.accentText, fontSize: 13, fontWeight: '700' }]}>@{p.instagram}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
