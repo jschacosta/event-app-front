@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -143,16 +143,26 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
     if (evento?.recurrente) recargarOpiniones();
   }), [cargar, recargarOpiniones, evento?.recurrente]);
 
+  // Voy / Tal vez / Previa: el botón cambia al instante y se guarda por detrás.
+  // Si el servidor falla, vuelve a como estaba. Solo cuenta la respuesta del último toque.
+  const ultimoToque = useRef(0);
   const marcar = async (estado: Estado | null, solo = evento?.miAsistencia?.solo ?? false, previa?: Previa) => {
     if (!token) {
       pedirSesion(tr, 'voy', `/evento/${id}`);
       return;
     }
-    setGuardando(true);
+    const antes = evento ? { asistencia: evento.asistencia, miAsistencia: evento.miAsistencia } : null;
+    const toque = ++ultimoToque.current;
+    if (evento) {
+      const optimista = cambioOptimista(evento, estado, estado ? solo : false, previa);
+      setEvento((e) => (e ? { ...e, ...optimista } : e));
+    }
+    if (previa) setGuardando(true);
     try {
       const r = await api<Pick<Evento, 'asistencia' | 'miAsistencia'>>(`/events/${id}/asistencia`, {
         metodo: 'POST', token, body: { estado, solo: estado ? solo : false, ...(previa ? { previa } : {}) },
       });
+      if (toque !== ultimoToque.current) return; // ya hubo otro toque después: manda ese
       setEvento((e) => (e ? { ...e, ...r } : e));
       if (previa) {
         setEditandoPrevia(false);
@@ -164,9 +174,10 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
       // Recordatorio con lo que eligió para este evento (2 h antes si no eligió nada).
       if (evento) recordatorioAlMarcar(evento, estado);
     } catch (e) {
+      if (toque === ultimoToque.current && antes) setEvento((ev) => (ev ? { ...ev, ...antes } : ev));
       avisar(tr('evento.noSePudoGuardar'), e instanceof Error ? e.message : '');
     } finally {
-      setGuardando(false);
+      if (previa) setGuardando(false);
     }
   };
 
@@ -292,7 +303,6 @@ export function EventDetail({ id, responder, panel }: { id: string; responder?: 
               return (
                 <Pressable
                   key={o.id}
-                  disabled={guardando}
                   onPress={() => marcar(activo ? null : o.id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: activo }}
@@ -493,3 +503,27 @@ const styles = StyleSheet.create({
   llegar: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
   botonAqui: { width: 44, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 });
+
+// Lo que se ve apenas se toca Voy / Tal vez / Previa, antes de que responda el servidor.
+const CLAVE_CONTEO = { voy: 'van', talvez: 'talvez', previa: 'previa' } as const;
+function cambioOptimista(evento: Evento, estado: Estado | null, solo: boolean, previa?: Previa): Pick<Evento, 'asistencia' | 'miAsistencia'> {
+  const mio = evento.miAsistencia ?? null;
+  const base = evento.asistencia;
+  let asistencia = base;
+  if (base) {
+    const a = { ...base };
+    if (mio) {
+      a[CLAVE_CONTEO[mio.estado]] = Math.max(0, a[CLAVE_CONTEO[mio.estado]] - 1);
+      if (mio.solo) a.solos = Math.max(0, a.solos - 1);
+    }
+    if (estado) {
+      a[CLAVE_CONTEO[estado]] += 1;
+      if (solo) a.solos += 1;
+    }
+    asistencia = a;
+  }
+  const miAsistencia = estado
+    ? { ...(mio ?? {}), estado, solo, previa: estado === 'previa' ? previa ?? mio?.previa ?? null : null }
+    : null;
+  return { asistencia, miAsistencia };
+}
