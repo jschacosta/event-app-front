@@ -19,7 +19,7 @@ export const CORREO_BORA = 'bora@riodiferente.com';
 export const LOGO_RD = require('@/assets/images/riodiferente.png');
 
 const MOTIVOS = ['duda', 'idea', 'problema', 'alianza', 'otro'] as const;
-type Motivo = (typeof MOTIVOS)[number];
+export type Motivo = (typeof MOTIVOS)[number];
 type Formulario = 'mensaje' | 'evento';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -103,12 +103,13 @@ function Campo({ etiqueta, valor, onCambio, placeholder, max, largo, teclado, op
   );
 }
 
-function HojaContacto({ tipo, onCerrar }: { tipo: Formulario | null; onCerrar: () => void }) {
+export function HojaContacto({ tipo, onCerrar, motivoInicial = 'duda' }: { tipo: Formulario | null; onCerrar: () => void; motivoInicial?: Motivo }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const { token, usuario } = useSesion();
   const ciudad = useCiudad();
-  const [motivo, setMotivo] = useState<Motivo>('duda');
+  // Desde «Escribir a soporte» parte con el motivo «Problema».
+  const [motivo, setMotivo] = useState<Motivo>(motivoInicial);
   const [mensaje, setMensaje] = useState('');
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');

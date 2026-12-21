@@ -375,7 +375,27 @@ function ContenidoAjustes({ usuario, onCerrar }: { usuario: Usuario | null; onCe
 }
 
 // Los ajustes en sí: en el teléfono van en la hoja; en el computador, en la pestaña Ajustes.
-function ListaAjustes({ usuario, onIr, onCerrar = () => {} }: { usuario: Usuario | null; onIr: (ruta: Parameters<typeof router.push>[0]) => void; onCerrar?: () => void }) {
+// En el computador van en dos columnas para que quepan casi sin hacer scroll.
+function ListaAjustes({ usuario, onIr, onCerrar = () => {}, columnas = false }: {
+  usuario: Usuario | null; onIr: (ruta: Parameters<typeof router.push>[0]) => void; onCerrar?: () => void; columnas?: boolean;
+}) {
+  if (columnas) {
+    return (
+      <View style={styles.ajustesColumnas}>
+        <View style={styles.ajustesColumna}>
+          {usuario ? <GrupoNotificaciones usuario={usuario} onIr={onIr} /> : null}
+          {usuario ? <GrupoPrivacidad usuario={usuario} onIr={onIr} /> : null}
+          <GrupoLegal />
+          {usuario ? <GrupoCuenta usuario={usuario} onCerrar={onCerrar} /> : null}
+        </View>
+        <View style={styles.ajustesColumna}>
+          <SelectorApariencia />
+          <SelectorIdioma />
+          <PieApp />
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 24 }}>
       {usuario ? <GrupoNotificaciones usuario={usuario} onIr={onIr} /> : null}
@@ -666,7 +686,7 @@ function ConCuentaEscritorio({ usuario }: { usuario: Usuario }) {
             </Animated.View>
           ) : (
             <Animated.View key="ajustes" entering={FadeIn.duration(200)}>
-              <ListaAjustes usuario={usuario} onIr={(ruta) => router.push(ruta)} />
+              <ListaAjustes usuario={usuario} onIr={(ruta) => router.push(ruta)} columnas />
             </Animated.View>
           )}
         </ScrollView>
@@ -711,6 +731,8 @@ const styles = StyleSheet.create({
   beneficio: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   beneficioIcono: { width: 36, height: 36, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   botonCuenta: { height: 52, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  ajustesColumnas: { flexDirection: 'row', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' },
+  ajustesColumna: { flexGrow: 1, flexBasis: 300, gap: 24, minWidth: 0 },
   separadorAjustes: { height: StyleSheet.hairlineWidth },
   cabezaAjustes: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -12 },
 

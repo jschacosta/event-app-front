@@ -5,13 +5,14 @@ import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { Fila, FilaInterruptor, Grupo, Texto } from '@/components/ui';
 import { useSesion } from '@/context/sesion';
 import { useTheme } from '@/hooks/use-theme';
 import { AVISOS, quiereAviso, type CambiosPerfil, type Usuario } from '@/lib/api';
-import { CONTACTO, paginaSitio } from '@/lib/sitio';
+import { CORREO_BORA, HojaContacto } from '@/components/contacto-bora';
+import { paginaSitio } from '@/lib/sitio';
 
 type Permiso = 'si' | 'no' | 'preguntar' | null;
 
@@ -81,13 +82,18 @@ export function GrupoPrivacidad({ usuario, onIr }: { usuario: Usuario; onIr: (ru
 export function GrupoLegal() {
   const { t: tr, i18n } = useTranslation();
   const abrir = (ruta: Parameters<typeof paginaSitio>[0]) => WebBrowser.openBrowserAsync(paginaSitio(ruta, i18n.language));
+  const [soporte, setSoporte] = useState(false);
   return (
-    <Grupo titulo={tr('ajustes.legal.titulo')} pie={tr('ajustes.legal.pie', { correo: CONTACTO })}>
+    <>
+    <Grupo titulo={tr('ajustes.legal.titulo')} pie={tr('ajustes.legal.pie', { correo: CORREO_BORA })}>
       <Fila etiqueta={tr('ajustes.legal.normas')} onPress={() => abrir('normas')} />
       <Fila etiqueta={tr('ajustes.legal.privacidad')} onPress={() => abrir('privacidad')} />
       <Fila etiqueta={tr('ajustes.legal.terminos')} onPress={() => abrir('terminos')} />
-      <Fila etiqueta={tr('ajustes.legal.contacto')} onPress={() => Linking.openURL(`mailto:${CONTACTO}?subject=Bora`)} />
+      <Fila etiqueta={tr('ajustes.legal.contacto')} onPress={() => setSoporte(true)} />
     </Grupo>
+    {/* Soporte con el mismo formulario de «Escríbenos»: llega a bora@riodiferente.com. */}
+    <HojaContacto tipo={soporte ? 'mensaje' : null} motivoInicial="problema" onCerrar={() => setSoporte(false)} />
+    </>
   );
 }
 
