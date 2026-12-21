@@ -57,9 +57,9 @@ function TemaNavegador({ oscuro }: { oscuro: boolean }) {
       estilo.id = 'barras-scroll';
       document.head.appendChild(estilo);
     }
-    // overscroll-behavior: al forzar el scroll arriba o abajo no se ve el fondo blanco del navegador.
+    // overscroll-behavior-x: el gesto lateral no navega hacia atrás. El vertical queda libre para que deslizar hacia abajo recargue la página en el teléfono; el fondo pintado evita el blanco del rebote.
     const fondo = Colors[oscuro ? 'dark' : 'light'].background;
-    estilo.textContent = `html, body { overflow-x: hidden; overscroll-behavior: none; background-color: ${fondo}; } * { scrollbar-width: thin; scrollbar-color: ${oscuro ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)'} transparent; }`;
+    estilo.textContent = `html, body { overflow-x: hidden; overscroll-behavior-x: none; background-color: ${fondo}; } * { scrollbar-width: thin; scrollbar-color: ${oscuro ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)'} transparent; }`;
   }, [oscuro]);
   return null;
 }
