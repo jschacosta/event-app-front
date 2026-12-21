@@ -1,15 +1,17 @@
 // Experiencias: los paseos de Rio Diferente (operador local) para el día después de la fiesta.
 // El catálogo viene del servidor (/api/experiencias, que lo lee de Rio Diferente en el idioma de la
 // persona); cada fila abre la página de ese servicio para reservar. Es publicidad, así que va discreta:
-// una foto destacada, filas como las de la agenda y la firma de Rio Diferente al final.
+// arriba el tucán de Rio Diferente con su Instagram, una foto destacada y filas como las de la agenda
+// (en dos columnas en pantallas anchas).
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cargando } from '@/components/cargando';
+import { INSTAGRAM_RD, LogoRioDiferente } from '@/components/contacto-bora';
 import { Icono, Pildora, Texto } from '@/components/ui';
 import { BottomTabInset, FuenteTitulo, MaxContentWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -44,6 +46,8 @@ export default function ExperienciasScreen() {
   const { t: tr, i18n } = useTranslation();
   const idioma = i18n.language;
   const ciudad = useCiudad();
+  const { width } = useWindowDimensions();
+  const dosColumnas = width >= 760;
   const [, setCargado] = useState(0);
   const [errorEn, setErrorEn] = useState<string | null>(null);
   const [categoria, setCategoria] = useState<string | null>(null);
@@ -73,6 +77,20 @@ export default function ExperienciasScreen() {
     <View style={[styles.pantalla, { backgroundColor: t.background }]}>
       <ScrollView style={styles.scroll} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + BottomTabInset + 32 }}>
         <View style={styles.margen}>
+          <View style={[styles.marca, { borderBottomColor: t.separator }]}>
+            <Pressable onPress={() => abrir(catalogo?.sitio ?? 'https://www.riodiferente.com')} accessibilityRole="link" style={styles.marcaNombre} hitSlop={6}>
+              <LogoRioDiferente alto={30} />
+              <View style={{ flexShrink: 1 }}>
+                <Texto style={styles.marcaTexto} numberOfLines={1}>Rio Diferente</Texto>
+                <Texto v="mini" secundario numberOfLines={1}>{tr('experiencias.operador')}</Texto>
+              </View>
+            </Pressable>
+            <Pressable onPress={() => abrir(INSTAGRAM_RD)} accessibilityRole="link" accessibilityLabel={tr('experiencias.instagram')}
+              style={({ pressed }) => [styles.instagram, { borderColor: t.outline }, pressed && { opacity: 0.6 }]}>
+              <Texto v="pie" style={{ fontWeight: '700' }} numberOfLines={1}>@riodiferente</Texto>
+              <Icono nombre="arrow.up.right" tamano={11} color={t.textSecondary} peso="bold" />
+            </Pressable>
+          </View>
           <Texto v="tituloGrande">{tr('experiencias.titulo')}</Texto>
           <Texto v="detalle" secundario style={{ marginTop: 4 }}>{tr('experiencias.subtitulo')}</Texto>
           {ciudad.id !== 'rio' ? (
@@ -114,13 +132,13 @@ export default function ExperienciasScreen() {
                 </Pressable>
               ) : null}
 
-              <View style={{ marginTop: 8 }}>
+              <View style={[{ marginTop: 8 }, dosColumnas && styles.columnas]}>
                 {resto.map((e) => (
                   <Pressable
                     key={e.id}
                     onPress={() => abrir(e.url)}
                     accessibilityRole="link"
-                    style={({ pressed }) => [styles.fila, { borderBottomColor: t.separator }, pressed && { opacity: 0.6 }]}>
+                    style={({ pressed }) => [styles.fila, dosColumnas && styles.filaMitad, { borderBottomColor: t.separator }, pressed && { opacity: 0.6 }]}>
                     <View style={[styles.miniatura, { backgroundColor: t.backgroundElement }]}>
                       {e.miniatura || e.foto ? <Image source={{ uri: e.miniatura ?? e.foto }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}
                     </View>
@@ -135,9 +153,7 @@ export default function ExperienciasScreen() {
               </View>
 
               <View style={[styles.firma, { borderTopColor: t.separator }]}>
-                <View style={[styles.sello, { borderColor: t.outline }]}>
-                  <Texto style={[styles.selloTexto, { color: t.textSecondary }]}>RD</Texto>
-                </View>
+                <LogoRioDiferente alto={34} color={t.textSecondary} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Texto v="pie" secundario>{tr('experiencias.firma')}</Texto>
                   <Pressable onPress={() => abrir(catalogo.sitio)} accessibilityRole="link" hitSlop={6}>
@@ -170,6 +186,10 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   miniatura: { width: 64, height: 64, borderRadius: 3, overflow: 'hidden' },
   firma: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth },
-  sello: { width: 34, height: 34, borderRadius: 3, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  selloTexto: { fontFamily: FuenteTitulo.extra, fontSize: 15, letterSpacing: 0.5 },
+  marca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 14, marginBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  marcaNombre: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  marcaTexto: { fontFamily: FuenteTitulo.cursiva, fontSize: 19, lineHeight: 21, paddingRight: 2 },
+  instagram: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1 },
+  columnas: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
+  filaMitad: { flexBasis: '40%', flexGrow: 1, minWidth: 0 },
 });

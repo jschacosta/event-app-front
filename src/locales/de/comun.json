@@ -108,7 +108,9 @@
     },
     "error": "Die Erlebnisse konnten nicht geladen werden. Prüfe deine Verbindung.",
     "firma": "Buchung über Rio Diferente, einen lokalen Anbieter in Rio.",
-    "verTodo": "Alles auf riodiferente.com ansehen"
+    "verTodo": "Alles auf riodiferente.com ansehen",
+    "operador": "Lokaler Anbieter in Rio",
+    "instagram": "Rio Diferente auf Instagram"
   },
   "evento": {
     "errorCarga": "Event konnte nicht geladen werden",
@@ -1024,5 +1026,56 @@
     "contraerMenu": "Menü einklappen",
     "expandirMenu": "Menü ausklappen",
     "cerrarFicha": "Details schließen"
+  },
+  "contacto": {
+    "titulo": "Schreib uns",
+    "subtitulo": "Wir lesen alles, was ihr uns schickt.",
+    "escribenos": "Nachricht senden",
+    "escribenosDetalle": "Fragen, Ideen oder etwas funktioniert nicht",
+    "sugerir": "Event vorschlagen",
+    "sugerirDetalle": "Du kennst eine Party, die nicht auf Bora ist?",
+    "instagram": "Folge uns auf Instagram",
+    "firma": "Bora ist ein Projekt von Rio Diferente.",
+    "opcional": "optional",
+    "motivo": "Worum geht es?",
+    "motivos": {
+      "duda": "Eine Frage",
+      "idea": "Eine Idee",
+      "problema": "Etwas geht nicht",
+      "alianza": "Kooperation oder Presse",
+      "otro": "Sonstiges"
+    },
+    "mensaje": "Nachricht",
+    "mensajeEjemplo": "Erzähl uns…",
+    "evento": "Name des Events",
+    "eventoEjemplo": "Z. B. Roda de Samba an der Pedra do Sal",
+    "fecha": "Datum",
+    "fechaEjemplo": "Z. B. Sa. 27.",
+    "lugar": "Ort",
+    "lugarEjemplo": "Z. B. Lapa",
+    "enlace": "Link (Instagram, Tickets…)",
+    "detalle": "Sonst noch etwas",
+    "detalleEjemplo": "Uhrzeit, Preis, warum es sich lohnt…",
+    "nombre": "Dein Name",
+    "email": "Deine E-Mail",
+    "respondemosA": "Wir antworten an {{email}}.",
+    "conCuenta": "Wird mit deinem Bora-Konto gesendet.",
+    "enviar": "Senden",
+    "privacidad": "Nur das Bora-Team liest das. Wir geben deine Daten nicht weiter.",
+    "gracias": "Danke!",
+    "graciasMensaje": "Angekommen. Wir antworten bald per E-Mail.",
+    "graciasSinCorreo": "Angekommen. Wenn du eine Antwort möchtest, gib nächstes Mal deine E-Mail an.",
+    "graciasEvento": "Wir schauen es uns an und nehmen es auf, wenn es passt.",
+    "listo": "Fertig",
+    "cerrar": "Schließen",
+    "errores": {
+      "email": "Prüfe die E-Mail-Adresse: Sie scheint ungültig.",
+      "mensaje": "Schreib etwas mehr (mindestens 10 Zeichen).",
+      "titulo": "Der Name des Events fehlt.",
+      "enlace": "Der Link muss mit https:// beginnen.",
+      "muchos": "Du hast mehrere Nachrichten hintereinander gesendet. Versuch es später.",
+      "general": "Senden fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "emailEjemplo": "du@email.de"
   }
 }

@@ -108,7 +108,9 @@
     },
     "error": "Experiences couldn't load. Check your connection.",
     "firma": "Booked with Rio Diferente, a local operator in Rio.",
-    "verTodo": "See everything on riodiferente.com"
+    "verTodo": "See everything on riodiferente.com",
+    "operador": "Local operator in Rio",
+    "instagram": "Rio Diferente on Instagram"
   },
   "evento": {
     "errorCarga": "Couldn’t load this event",
@@ -1024,5 +1026,56 @@
     "contraerMenu": "Collapse menu",
     "expandirMenu": "Expand menu",
     "cerrarFicha": "Close details"
+  },
+  "contacto": {
+    "titulo": "Let’s talk",
+    "subtitulo": "We read everything you send us.",
+    "escribenos": "Write to us",
+    "escribenosDetalle": "Questions, ideas or something that isn’t working",
+    "sugerir": "Suggest an event",
+    "sugerirDetalle": "Know a party that isn’t on Bora?",
+    "instagram": "Follow us on Instagram",
+    "firma": "Bora is a Rio Diferente project.",
+    "opcional": "optional",
+    "motivo": "What about?",
+    "motivos": {
+      "duda": "A question",
+      "idea": "An idea",
+      "problema": "Something’s broken",
+      "alianza": "Partnership or press",
+      "otro": "Other"
+    },
+    "mensaje": "Message",
+    "mensajeEjemplo": "Tell us…",
+    "evento": "Event name",
+    "eventoEjemplo": "E.g. Samba circle at Pedra do Sal",
+    "fecha": "Date",
+    "fechaEjemplo": "E.g. Sat 27",
+    "lugar": "Place",
+    "lugarEjemplo": "E.g. Lapa",
+    "enlace": "Link (Instagram, tickets…)",
+    "detalle": "Anything else",
+    "detalleEjemplo": "Time, price, why it’s worth it…",
+    "nombre": "Your name",
+    "email": "Your email",
+    "respondemosA": "We’ll reply to {{email}}.",
+    "conCuenta": "Sent with your Bora account.",
+    "enviar": "Send",
+    "privacidad": "Only the Bora team reads this. We don’t share your data.",
+    "gracias": "Thank you!",
+    "graciasMensaje": "Got it. We’ll reply by email soon.",
+    "graciasSinCorreo": "Got it. If you want a reply, leave your email next time.",
+    "graciasEvento": "We’ll check it and, if it fits, add it to the agenda.",
+    "listo": "Done",
+    "cerrar": "Close",
+    "errores": {
+      "email": "Check your email address: it doesn’t look valid.",
+      "mensaje": "Write a bit more (at least 10 characters).",
+      "titulo": "The event name is missing.",
+      "enlace": "The link must start with https://",
+      "muchos": "You sent several messages in a row. Try again later.",
+      "general": "Couldn’t send it. Please try again."
+    },
+    "emailEjemplo": "you@email.com"
   }
 }

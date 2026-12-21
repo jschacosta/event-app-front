@@ -108,7 +108,9 @@
     },
     "error": "No se pudieron cargar las experiencias. Revisa tu conexión.",
     "firma": "Reservas con Rio Diferente, operador local en Rio.",
-    "verTodo": "Ver todo en riodiferente.com"
+    "verTodo": "Ver todo en riodiferente.com",
+    "operador": "Operador local en Rio",
+    "instagram": "Instagram de Rio Diferente"
   },
   "evento": {
     "errorCarga": "No se pudo cargar el evento",
@@ -1024,5 +1026,56 @@
     "contraerMenu": "Contraer menú",
     "expandirMenu": "Expandir menú",
     "cerrarFicha": "Cerrar ficha"
+  },
+  "contacto": {
+    "titulo": "¿Hablamos?",
+    "subtitulo": "Leemos todo lo que nos escriben.",
+    "escribenos": "Escríbenos",
+    "escribenosDetalle": "Dudas, ideas o algo que no funciona",
+    "sugerir": "Sugiere un evento",
+    "sugerirDetalle": "¿Conoces una fiesta que no está en Bora?",
+    "instagram": "Síguenos en Instagram",
+    "firma": "Bora es un proyecto de Rio Diferente.",
+    "opcional": "opcional",
+    "motivo": "¿Sobre qué?",
+    "motivos": {
+      "duda": "Una duda",
+      "idea": "Una idea",
+      "problema": "Algo no funciona",
+      "alianza": "Alianza o prensa",
+      "otro": "Otro"
+    },
+    "mensaje": "Mensaje",
+    "mensajeEjemplo": "Cuéntanos…",
+    "evento": "Nombre del evento",
+    "eventoEjemplo": "Ej.: Roda de samba en la Pedra do Sal",
+    "fecha": "Fecha",
+    "fechaEjemplo": "Ej.: sáb. 27",
+    "lugar": "Lugar",
+    "lugarEjemplo": "Ej.: Lapa",
+    "enlace": "Enlace (Instagram, entradas…)",
+    "detalle": "Algo más",
+    "detalleEjemplo": "Hora, precio, por qué vale la pena…",
+    "nombre": "Tu nombre",
+    "email": "Tu correo",
+    "respondemosA": "Te responderemos a {{email}}.",
+    "conCuenta": "Se envía con tu cuenta de Bora.",
+    "enviar": "Enviar",
+    "privacidad": "Solo lo lee el equipo de Bora. No compartimos tus datos.",
+    "gracias": "¡Gracias!",
+    "graciasMensaje": "Lo recibimos. Te responderemos por correo pronto.",
+    "graciasSinCorreo": "Lo recibimos. Si quieres respuesta, déjanos tu correo la próxima vez.",
+    "graciasEvento": "Lo revisamos y, si encaja, lo sumamos a la agenda.",
+    "listo": "Listo",
+    "cerrar": "Cerrar",
+    "errores": {
+      "email": "Revisa el correo: no parece válido.",
+      "mensaje": "Escribe un poco más (mínimo 10 caracteres).",
+      "titulo": "Falta el nombre del evento.",
+      "enlace": "El enlace debe empezar con https://",
+      "muchos": "Enviaste varios mensajes seguidos. Inténtalo más tarde.",
+      "general": "No se pudo enviar. Inténtalo de nuevo."
+    },
+    "emailEjemplo": "tu@correo.com"
   }
 }

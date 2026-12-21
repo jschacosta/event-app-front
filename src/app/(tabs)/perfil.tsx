@@ -17,6 +17,7 @@ import { LineupNoche, useEstaNoche, type ColoresLineup } from '@/components/esta
 import { IconoBora } from '@/components/iconos-bora';
 import { Logo } from '@/components/logo';
 import { MisPlanes } from '@/components/mis-planes';
+import { HablaConNosotros } from '@/components/contacto-bora';
 import { GrupoCuenta, GrupoLegal, GrupoNotificaciones, GrupoPrivacidad } from '@/components/ajustes';
 import { Grupo, Icono, Texto } from '@/components/ui';
 import { BottomTabInset, FuenteTitulo } from '@/constants/theme';
@@ -259,6 +260,8 @@ function SinCuenta() {
     <View style={{ gap: 30, paddingTop: insets.top + 14, paddingHorizontal: 20 }}>
       <Invitacion />
       <View style={[styles.separadorAjustes, { backgroundColor: tema.separator }]} />
+      <HablaConNosotros />
+      <View style={[styles.separadorAjustes, { backgroundColor: tema.separator }]} />
       <View style={styles.cabezaAjustes}>
         <IconoBora nombre="ajustes" tamano={18} color={tema.textSecondary} />
         <Texto v="grupo" secundario>{tc('ajustes.titulo')}</Texto>
@@ -277,6 +280,7 @@ function SinCuentaEscritorio() {
     <View style={styles.sinCuentaEscritorio}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 30, paddingTop: 40, paddingBottom: 48 }}>
         <Invitacion titulo={64} logo={false} />
+        <HablaConNosotros />
       </ScrollView>
       <ScrollView style={{ width: 380, flexGrow: 0 }} contentContainerStyle={{ gap: 24, paddingTop: 40, paddingBottom: 48 }}>
         <Texto v="seccion">{tc('ajustes.titulo')}</Texto>
@@ -606,6 +610,7 @@ function ConCuenta({ usuario }: { usuario: Usuario }) {
         <TarjetaCompletar usuario={usuario} />
         <Viajes usuario={usuario} />
         <SobreMi usuario={usuario} />
+        <HablaConNosotros />
       </Animated.View>
       <HojaAjustes visible={ajustes} usuario={usuario} onCerrar={() => setAjustes(false)} />
     </View>
@@ -657,6 +662,7 @@ function ConCuentaEscritorio({ usuario }: { usuario: Usuario }) {
               <TarjetaCompletar usuario={usuario} />
               <Viajes usuario={usuario} />
               <SobreMi usuario={usuario} />
+              <HablaConNosotros />
             </Animated.View>
           ) : (
             <Animated.View key="ajustes" entering={FadeIn.duration(200)}>
