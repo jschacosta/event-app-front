@@ -47,6 +47,8 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
   const contenedor = useRef<unknown>(null);
   const mapa = useRef<maplibregl.Map | null>(null);
   const listo = useRef(false);
+  // Último encuadre aplicado (eventos + caja), para no volver a encuadrar cuando solo avanza la hora.
+  const encuadrado = useRef<string | null>(null);
 
   const datos = useMemo<GeoJSON.FeatureCollection<GeoJSON.Point>>(() => ({
     type: 'FeatureCollection',
@@ -57,11 +59,13 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
     })),
   }), [eventos, ahora]);
   const caja = useMemo(() => vista ?? encuadre(eventos), [vista, eventos]);
+  // Se reencuadra solo si cambian los eventos o el encuadre (no cuando avanza la hora).
+  const claveEncuadre = `${caja?.join(',')}|${eventos.map((e) => e.id).join(',')}`;
   const relleno = { top: margen.top + 24, bottom: margen.bottom + 24, left: 36, right: 36 };
 
   // Lo último de cada prop, para los manejadores del mapa (que se registran una sola vez).
-  const ultimo = useRef({ datos, elegidos, posicion, onElegir, caja, relleno, margen, onResaltar, onMover });
-  useEffect(() => { ultimo.current = { datos, elegidos, posicion, onElegir, caja, relleno, margen, onResaltar, onMover }; });
+  const ultimo = useRef({ datos, elegidos, posicion, onElegir, caja, relleno, margen, onResaltar, onMover, claveEncuadre: '' });
+  useEffect(() => { ultimo.current = { datos, elegidos, posicion, onElegir, caja, relleno, margen, onResaltar, onMover, claveEncuadre }; });
 
   const pin = t.accent;
   const borde = modo === 'oscuro' ? '#3A3046' : '#FFFFFF';
@@ -129,6 +133,10 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
       m.addLayer({ id: 'yo-halo', type: 'circle', source: 'yo', paint: { 'circle-color': '#2F80ED', 'circle-opacity': 0.18, 'circle-radius': 16 } });
       m.addLayer({ id: 'yo', type: 'circle', source: 'yo', paint: { 'circle-color': '#2F80ED', 'circle-radius': 6, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 } });
       listo.current = true;
+      encuadrado.current = ultimo.current.claveEncuadre;
+      const { caja: c2, relleno: r2, datos: d2 } = ultimo.current;
+      (m.getSource('eventos') as GeoJSONSource).setData(d2);
+      if (c2 && c2 !== inicial) m.fitBounds(c2 as LngLatBoundsLike, { padding: r2, duration: 0 });
       // Los créditos parten plegados (un botón "i"), como en el teléfono.
       m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
       subirCreditos(m, ultimo.current.margen.bottom);
@@ -178,14 +186,14 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
   }, [estilo, Boolean(caja)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Otros eventos (otro día, otra categoría): se cambian los datos y se vuelve a encuadrar.
-  const primera = useRef(true);
   useEffect(() => {
     const m = mapa.current;
     if (!m || !listo.current) return;
     (m.getSource('eventos') as GeoJSONSource | undefined)?.setData(datos);
-    if (primera.current) { primera.current = false; return; }
+    if (encuadrado.current === claveEncuadre) return;
+    encuadrado.current = claveEncuadre;
     if (caja) m.fitBounds(caja as LngLatBoundsLike, { padding: ultimo.current.relleno, duration: 600 });
-  }, [datos, caja]);
+  }, [datos, caja, claveEncuadre]);
 
   // Pines elegidos: más grandes y con halo.
   useEffect(() => {
@@ -194,6 +202,21 @@ export const MapaEventos = forwardRef<MapaEventosRef, Props>(function MapaEvento
     m.setFilter('pin-halo', ['all', ['!', ['has', 'point_count']], filtroElegidos(elegidos)]);
     m.setPaintProperty('pin', 'circle-radius', ['case', filtroElegidos(elegidos), 11, 7.5]);
     m.setPaintProperty('pin', 'circle-stroke-width', ['case', filtroElegidos(elegidos), 3, 2]);
+    if (elegidos.length !== 1) return;
+    const f = ultimo.current.datos.features.find((x) => x.properties?.id === elegidos[0]);
+    if (!f) return;
+    const punto = f.geometry.coordinates as [number, number];
+    // La ficha que se abre achica el mapa: se mira después de que se acomode.
+    const plan = setTimeout(() => {
+      const mm = mapa.current;
+      if (!mm) return;
+      const { x, y } = mm.project(punto);
+      const { width, height } = mm.getContainer().getBoundingClientRect();
+      const r = ultimo.current.relleno;
+      const visible = x >= r.left && x <= width - r.right && y >= r.top && y <= height - r.bottom;
+      if (!visible) mm.easeTo({ center: punto, zoom: Math.max(mm.getZoom(), 13), duration: 600 });
+    }, 350);
+    return () => clearTimeout(plan);
   }, [elegidos]);
 
   useEffect(() => {

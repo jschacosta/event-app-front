@@ -36,6 +36,11 @@ const TINTES: Record<'claro' | 'oscuro', Record<string, Record<string, unknown>>
     railway_minor: { 'line-color': '#5A4C6E' },
     railway_transit: { 'line-color': '#5A4C6E' },
     boundary_state: { 'line-color': '#5A4C6E' },
+    // Aeropuertos (Santos Dumont, Galeão, Jacarepaguá): el estilo base los pinta negros.
+    'aeroway-area': { 'fill-color': '#40354D' },
+    'aeroway-runway-casing': { 'line-color': 'rgba(0,0,0,0)' },
+    'aeroway-runway': { 'line-color': '#4A3E5A' },
+    'aeroway-taxiway': { 'line-color': '#4A3E5A' },
     water_name: { 'text-color': '#C6B9EA', 'text-halo-color': 'rgba(58,48,70,0.9)' },
     highway_name_other: { 'text-color': '#DCD2EA', 'text-halo-color': 'rgba(58,48,70,0.9)' },
     highway_name_motorway: { 'text-color': '#DCD2EA' },

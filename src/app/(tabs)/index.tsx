@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   margen: { paddingHorizontal: 16, marginTop: 10 },
   pegados: { paddingBottom: 10, zIndex: 2 },
   filaVivo: { flexDirection: 'row', gap: 12, height: ALTO_FILA_VIVO, marginHorizontal: 16, marginTop: 14 },
-  mapaAlLado: { flex: 1, height: ALTO_FILA_VIVO, marginHorizontal: 0, marginTop: 0, borderRadius: 10 },
+  mapaAlLado: { flex: 1, minWidth: 280, height: ALTO_FILA_VIVO, marginHorizontal: 0, marginTop: 0, borderRadius: 10 },
   cabezaAhora: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, marginBottom: 8 },
   puntoVivo: { width: 7, height: 7, borderRadius: 4, marginLeft: 4 },
   tiraAhora: { paddingHorizontal: 16, gap: 8 },

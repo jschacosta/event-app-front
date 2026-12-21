@@ -99,7 +99,7 @@ export const EnVivoDestacado = memo(function EnVivoDestacado({ eventos, alto }: 
 });
 
 const styles = StyleSheet.create({
-  caja: { width: ANCHO_EN_VIVO, flexShrink: 0, borderRadius: 10, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  caja: { flexBasis: ANCHO_EN_VIVO, flexShrink: 1, minWidth: 300, borderRadius: 10, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   grande: { height: 210, flexShrink: 0, justifyContent: 'space-between', overflow: 'hidden' },
   cabeza: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },

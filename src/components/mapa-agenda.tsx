@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { BotonControlMapa, enVivo, useCuando } from '@/components/map-desktop';
 import { IconoBora } from '@/components/iconos-bora';
 import { MapaEventos, type MapaEventosRef } from '@/components/mapa-eventos';
+import { encuadre } from '@/components/mapa-estilo';
 import { Texto } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import type { Evento } from '@/lib/api';
@@ -53,7 +54,13 @@ export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero
     return { visibles: base.filter((e) => new Date(e.inicio).getTime() < ahora + SEMANA_MS), rango: tr('mapa.rangoSemana') };
   }, [eventos, dia, genero, barrio, ahora, tr]);
 
-  const vista = !barrio && visibles.some((e) => dentro(e, COPA_CENTRO)) ? COPA_CENTRO : null;
+  // Copacabana–Centro, ampliado para que entren también los pines de fuera (Ipanema, Barra…).
+  const vista = useMemo<[number, number, number, number] | null>(() => {
+    if (barrio || !visibles.some((e) => dentro(e, COPA_CENTRO))) return null;
+    const c = encuadre(visibles);
+    if (!c) return COPA_CENTRO;
+    return [Math.min(c[0], COPA_CENTRO[0]), Math.min(c[1], COPA_CENTRO[1]), Math.max(c[2], COPA_CENTRO[2]), Math.max(c[3], COPA_CENTRO[3])];
+  }, [barrio, visibles]);
   const [buscando, setBuscando] = useState(false);
   const dondeEstoy = async () => {
     if (posicion) mapa.current?.irA(posicion);
@@ -97,8 +104,8 @@ export const MapaAgenda = memo(function MapaAgenda({ eventos, ahora, dia, genero
 
       <View style={styles.arriba} pointerEvents="box-none">
         <View style={[styles.etiqueta, { backgroundColor: t.card, borderColor: t.outline }]}>
-          <Texto v="detalle" style={{ fontWeight: '800' }}>{tr('mapa.eventos', { count: visibles.length })}</Texto>
-          <Texto v="detalle" secundario>· {rango}</Texto>
+          <Texto v="detalle" numberOfLines={1} style={{ fontWeight: '800', flexShrink: 0 }}>{tr('mapa.eventos', { count: visibles.length })}</Texto>
+          <Texto v="detalle" secundario numberOfLines={1} style={{ flexShrink: 1 }}>· {rango}</Texto>
         </View>
         <Pressable
           onPress={onVerMapa}
@@ -131,11 +138,11 @@ const styles = StyleSheet.create({
   vacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32 },
   arriba: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   etiqueta: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1,
+    flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, flexShrink: 1, minWidth: 0,
     boxShadow: '0 6px 18px rgba(0,0,0,0.3)',
   },
   completo: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, height: 34, paddingHorizontal: 14, borderRadius: 17,
+    flexDirection: 'row', alignItems: 'center', gap: 8, height: 34, paddingHorizontal: 14, borderRadius: 17, flexShrink: 0,
     boxShadow: '0 6px 18px rgba(0,0,0,0.3)',
   },
   controles: { position: 'absolute', right: 12, bottom: 44, borderRadius: 8, borderWidth: 1, overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,0.3)' },
