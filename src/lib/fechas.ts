@@ -206,12 +206,16 @@ export function diasDesdeHoy(iso: string) {
 }
 
 // "R$ 60" en Brasil, "$30.000" en Colombia y Chile: símbolo antes, miles con punto.
+// Con centavos se muestran los dos decimales ("R$ 37,50"); sin ellos, el número entero ("R$ 60").
 const formatoPrecio = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 });
+const formatoCentavos = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const SIMBOLO: Record<string, string> = { BRL: 'R$ ', COP: '$', CLP: '$' };
-export function precioTexto(p: number | null) {
-  if (p === null) return null;
+export function precioTexto(p: number | null | undefined) {
+  if (p == null || !Number.isFinite(p) || p < 0) return null;
   if (p === 0) return i18n.t('comun.gratis');
-  return `${SIMBOLO[MONEDA] ?? `${MONEDA} `}${formatoPrecio.format(p)}`;
+  const centavos = Math.round(p * 100);
+  const formato = centavos % 100 === 0 ? formatoPrecio : formatoCentavos;
+  return `${SIMBOLO[MONEDA] ?? `${MONEDA} `}${formato.format(centavos / 100)}`;
 }
 
 // Los próximos `n` días en la zona de la ciudad: clave "2026-11-03", número, día de la semana corto.
