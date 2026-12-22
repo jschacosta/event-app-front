@@ -71,7 +71,7 @@ export default function EditarPerfilScreen() {
   const [edadPublica, setEdadPublica] = useState(usuario?.edadPublica ?? false);
   const [instagramPublico, setInstagramPublico] = useState(usuario?.instagramPublico ?? false);
   const [pais, setPais] = useState<string | null>(usuario?.pais ?? null);
-  const [nacimiento, setNacimiento] = useState<string | null>(usuario?.fechaNacimiento ?? null);
+  const [nacimiento, setNacimiento] = useState<string | null>(usuario?.fechaNacimiento?.slice(0, 10) ?? null);
   const [intereses, setIntereses] = useState<string[]>(usuario?.intereses ?? []);
   const [visitados, setVisitados] = useState<string[]>(usuario?.paisesVisitados ?? []);
   const [idiomas, setIdiomas] = useState<string[]>(usuario?.idiomas ?? []);

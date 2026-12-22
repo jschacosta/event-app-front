@@ -90,7 +90,7 @@ function Asistente() {
 
   const [nombre, setNombre] = useState(usuario?.nombre ?? '');
   const [apellido, setApellido] = useState(usuario?.apellido ?? '');
-  const [nacimiento, setNacimiento] = useState<string | null>(usuario?.fechaNacimiento ?? null);
+  const [nacimiento, setNacimiento] = useState<string | null>(usuario?.fechaNacimiento?.slice(0, 10) ?? null);
   const [pais, setPais] = useState<string | null>(usuario?.pais ?? null);
   const [visitados, setVisitados] = useState<string[]>(usuario?.paisesVisitados ?? []);
   const [idiomas, setIdiomas] = useState<string[]>(usuario?.idiomas ?? []);

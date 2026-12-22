@@ -110,7 +110,11 @@ export function RuedaFecha({ valor, onCambio, minimo, maximo }: {
 }) {
   const t = useTheme();
   const { i18n } = useTranslation();
-  const [anio, mes, dia] = valor.split('-').map(Number);
+  // El servidor manda la fecha completa ("1998-04-10T00:00:00.000Z"): se usa solo el día.
+  // Si llega algo que no es una fecha, la rueda parte desde el máximo permitido.
+  const partes = String(valor ?? '').slice(0, 10).split('-').map(Number);
+  const valida = partes.length === 3 && partes.every((n) => Number.isFinite(n) && n > 0);
+  const [anio, mes, dia] = valida ? partes : [maximo.getFullYear(), maximo.getMonth() + 1, maximo.getDate()];
 
   const meses = useMemo(
     () => Array.from({ length: 12 }, (_, m) => {
