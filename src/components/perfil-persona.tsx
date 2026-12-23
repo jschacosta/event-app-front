@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cargando } from '@/components/cargando';
 import { Bandera, Banderas } from '@/components/bandera';
 import { FotoEvento } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 import { IconoBora } from '@/components/iconos-bora';
 import { Icono, Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
@@ -198,7 +199,7 @@ export function PerfilPersona({ autor, edad, token, onCerrar, onBloquear, onRepo
                           <Pressable key={e.id} onPress={() => abrirEvento(e.id)} accessibilityRole="button"
                             style={({ pressed }) => [styles.evento, pressed && { backgroundColor: t.backgroundElement }]}>
                             <View style={[styles.miniatura, { backgroundColor: t.backgroundElement }]}>
-                              {e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} recyclingKey={e.id} /> : null}
+                              <RespaldoEvento evento={e} />{e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} recyclingKey={e.id} /> : null}
                             </View>
                             <View style={{ flex: 1, gap: 1 }}>
                               <Texto v="cuerpoFuerte" numberOfLines={1} style={{ fontSize: 15 }}>{e.titulo}</Texto>

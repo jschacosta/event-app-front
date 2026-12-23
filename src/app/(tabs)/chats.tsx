@@ -31,6 +31,7 @@ import { claveDia, claveHoy, diaCorto, diasDesdeHoy, hora } from '@/lib/fechas';
 import { refrescarNoLeidos, textoCuenta, useNoLeidos } from '@/lib/no-leidos';
 import { guardado, pedir, precargarChat, precargarEvento } from '@/lib/precarga';
 import { FotoEvento } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 
 const DIAS_ABREN_PRONTO = 7;
 const DIAS_CHAT = 3; // el canal abre 3 días antes del evento (DIAS_ANTES_CHAT en el servidor)
@@ -77,7 +78,7 @@ const TarjetaCanal = memo(function TarjetaCanal({ evento: e, indice, ultima }: {
       <Pressable onPressIn={() => (abierto ? precargarChat(e.id) : precargarEvento(e))} onPress={abrir} style={({ pressed }) => [styles.filaCanal, pressed && { backgroundColor: t.backgroundElement }]}>
         <View style={[styles.aroCanal, { borderColor: abierto ? t.sun : 'transparent' }]}>
           <View style={[styles.fotoCanal, { backgroundColor: t.backgroundElement }]}>
-            {e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} recyclingKey={e.id} transition={150} /> : null}
+            <RespaldoEvento evento={e} />{e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} recyclingKey={e.id} transition={150} /> : null}
           </View>
         </View>
         <View style={[styles.cuerpoCanal, !ultima && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.separator }]}>

@@ -31,6 +31,7 @@ import { claveDia, claveHoy, diaCorto, diasDesdeHoy, diasHastaClave, encabezadoD
 import { colorEtiquetaGenero, GENEROS, nombreGenero } from '@/lib/generos';
 import { precargarEvento } from '@/lib/precarga';
 import { FotoEvento, precargarFoto } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 import { distancia, pedirPosicion, textoDistancia, usePosicion, type Posicion } from '@/lib/ubicacion';
 import { CHAT_ACTIVO } from '@/lib/funciones';
 import { COLUMN_WIDTH, FADE_MS, MOVE_MS, PANEL_WIDTH, openEvent, transition, selectEvent, setAgendaPanel, useLayoutMode, useSelectedEvent } from '@/lib/desktop';
@@ -63,7 +64,7 @@ const TarjetaAhora = memo(function TarjetaAhora({ evento }: { evento: Evento }) 
   return (
     <Pressable onHoverIn={() => precargarFoto(evento.imagen)} onPressIn={() => precargarEvento(evento)} onPress={() => abrir(evento)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.ahora, styles.colorSuave, { backgroundColor: hovered ? t.backgroundSelected : t.backgroundElement }, pressed && { opacity: 0.8 }]}>
       <View style={[styles.fotoAhora, { backgroundColor: t.backgroundSelected }]}>
-        {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
+        <RespaldoEvento evento={evento} />{evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <View style={[styles.vivo, { backgroundColor: t.sun }]}>
@@ -98,11 +99,10 @@ const FilaLineup = memo(function FilaLineup({ evento, repeticiones, conDia, metr
         (pressed || hovered) && { backgroundColor: t.backgroundElement },
         elegido && { backgroundColor: t.backgroundSelected },
       ]}>
-      {/* Sin afiche: el color del género con la inicial del evento */}
-      <View style={[styles.miniatura, { backgroundColor: evento.imagen ? t.backgroundElement : colorEtiquetaGenero(genero ?? 'otro') }]}>
-        {evento.imagen
-          ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} />
-          : <Texto style={styles.inicial}>{evento.titulo.trim().charAt(0).toUpperCase()}</Texto>}
+      {/* Debajo de la foto (o sin afiche): el color del género con la inicial del evento */}
+      <View style={[styles.miniatura, { backgroundColor: colorEtiquetaGenero(genero ?? 'otro') }]}>
+        <Texto style={styles.inicial}>{evento.titulo.trim().charAt(0).toUpperCase()}</Texto>
+        {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Texto v="cuerpoFuerte" numberOfLines={2} style={{ fontSize: 15, lineHeight: 19 }}>{evento.titulo}</Texto>

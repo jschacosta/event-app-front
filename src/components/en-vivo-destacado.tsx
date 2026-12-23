@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FotoEvento, precargarFoto } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 import { Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -36,7 +37,7 @@ const Fila = memo(function Fila({ evento }: { evento: Evento }) {
         pressed && { opacity: 0.8 },
       ]}>
       <View style={[styles.miniatura, { backgroundColor: t.backgroundSelected }]}>
-        {evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
+        <RespaldoEvento evento={evento} />{evento.imagen ? <FotoEvento url={evento.imagen} style={StyleSheet.absoluteFill} recyclingKey={evento.id} transition={150} /> : null}
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Texto v="detalle" numberOfLines={1} style={{ fontWeight: '700' }}>{evento.titulo}</Texto>
@@ -66,7 +67,7 @@ export const EnVivoDestacado = memo(function EnVivoDestacado({ eventos, alto }: 
         accessibilityRole="link"
         accessibilityLabel={grande.titulo}
         style={({ pressed }: { pressed: boolean }) => [styles.grande, { backgroundColor: t.backgroundSelected }, pressed && { opacity: 0.9 }]}>
-        {grande.imagen ? <FotoEvento url={grande.imagen} style={StyleSheet.absoluteFill} recyclingKey={grande.id} transition={150} /> : null}
+        <RespaldoEvento evento={grande} letra={64} />{grande.imagen ? <FotoEvento url={grande.imagen} style={StyleSheet.absoluteFill} recyclingKey={grande.id} transition={150} /> : null}
         <LinearGradient
           colors={['rgba(18,10,23,0.6)', 'rgba(18,10,23,0)', 'rgba(18,10,23,0.94)']}
           locations={[0, 0.35, 1]}

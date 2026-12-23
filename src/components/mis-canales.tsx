@@ -16,6 +16,7 @@ import type { AvisoSistema } from '@/lib/api';
 import { vistaPrevia } from '@/lib/sistema';
 import { textoCuenta } from '@/lib/no-leidos';
 import { FotoEvento } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 
 export type MiCanal = {
   clave: string;
@@ -185,7 +186,7 @@ function ContenidoElegir({ eventos, ciudad, onElegir, onCerrar }: {
               pressed && { opacity: 0.7 },
             ]}>
             <View style={[styles.fotoEvento, { backgroundColor: t.backgroundSelected }]}>
-              {e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} /> : null}
+              <RespaldoEvento evento={e} />{e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} /> : null}
             </View>
             <View style={[styles.datosEvento, index < lista.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.separator }]}>
               <View style={{ flex: 1, gap: 2 }}>

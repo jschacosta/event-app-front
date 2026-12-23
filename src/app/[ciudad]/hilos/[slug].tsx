@@ -13,6 +13,7 @@ import { Cargando } from '@/components/cargando';
 import { ComentariosHilo, RedactarHilo, useConversacion } from '@/components/conversacion-hilo';
 import { BotonVolver } from '@/components/desplazamiento';
 import { FotoEvento } from '@/components/foto-evento';
+import { RespaldoEvento } from '@/components/respaldo-evento';
 import { Autoria, Votos } from '@/components/opiniones';
 import { BotonPrincipal, Icono, Texto } from '@/components/ui';
 import { FuenteTitulo } from '@/constants/theme';
@@ -135,7 +136,7 @@ export default function GuiaScreen() {
                     accessibilityRole="link"
                     style={({ pressed }) => [styles.evento, { borderBottomColor: t.separator }, pressed && { opacity: 0.7 }]}>
                     <View style={[styles.foto, { backgroundColor: t.backgroundElement }]}>
-                      {e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} /> : null}
+                      <RespaldoEvento evento={e} />{e.imagen ? <FotoEvento url={e.imagen} style={StyleSheet.absoluteFill} /> : null}
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Texto v="cuerpoFuerte" numberOfLines={1}>{e.titulo}</Texto>
